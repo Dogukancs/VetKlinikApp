@@ -1,47 +1,28 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using VetClinicWeb.Entities;
+using VetClinicWeb.Models;
 
-namespace VetClinicWeb.Models
+namespace VetKlinikApp.Models
 {
     public class Veteriner
     {
         public int Id { get; set; }
 
-        [Required]
-        public string UserId { get; set; } = string.Empty;
-        public Kullanici User { get; set; } = null!;
+        [Required(ErrorMessage = "Veteriner adı zorunludur.")]
+        [StringLength(100)]
+        public string AdSoyad { get; set; } = string.Empty;
 
-        public int ClinicId { get; set; }
+        [Required(ErrorMessage = "Uzmanlık alanı zorunludur.")]
+        [StringLength(100)]
+        public string UzmanlikAlani { get; set; } = string.Empty;
 
-        public Klinik Clinic { get; set; } = null!;
+        public string? KullaniciId { get; set; }
+        public Kullanici? Kullanici { get; set; }
 
-        [Required]
-        [MaxLength(100)]
-        public string Speciality { get; set; } = string.Empty;
+        public int KlinikId { get; set; }
+        public Klinik? Klinik { get; set; }
 
-        [MaxLength(500)]
-        public string? Bio { get; set; }
-
-        public ICollection<VetService> Services { get; set; } = new List<Hizmet>();>
-        public ICollection<Randevu> Appointments { get; set; } = new List<Randevu>();
-        public ICollection<VetAvailability> VetAvailabilities { get; set; } = new List<VetAvailability>();
-
-        public class VetService
-        {
-            public int VetId { get; set; }
-            public Veteriner Vet { get; set; } = null!;
-            public int ServiceId { get; set; }
-            public Hizmet Service { get; set; } = null!;
-        }
-
-        public class VetAvailability
-        {
-            public int Id { get; set; }
-            public int VetId { get; set; }
-            public Veteriner Vet { get; set; } = null!;
-            public DayOfWeek DayOfWeek { get; set; }
-            public TimeSpan StartTime { get; set; }
-            public TimeSpan EndTime { get; set; }
-        }
+        public List<Hizmet> Hizmetler { get; set; } = new();
+        public List<CalismaSaati> CalismaSaatleri { get; set; } = new();
+        public List<Randevu> Randevular { get; set; } = new();
     }
 }

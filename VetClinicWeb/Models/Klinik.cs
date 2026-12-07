@@ -1,30 +1,28 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using VetClinicWeb.Entities;
+using VetClinicWeb.Models;
 
-namespace VetClinicWeb.Models
+namespace VetKlinikApp.Models
 {
     public class Klinik
     {
         public int Id { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Klinik Adı Alanı Zorunludur")]
         [MaxLength(100)]
-        public string Name { get; set; } = string.Empty;
+        public string Ad { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = " Adres Zorunludur")]
         [MaxLength(200)]
-        public string Adress { get; set; } = string.Empty;
+        public string Adres { get; set; } = string.Empty;
 
-        [Required]
-        [MaxLength(20)]
-        public string Phone { get; set; } = string.Empty;
+        [Phone(ErrorMessage = "Geçerli bir telefon numarası giriniz")]
+        public string? PhoneNumber { get; set; }
+        
+        public TimeSpan AcilisSaati { get; set; } = new TimeSpan(9, 0, 0); // Default: 09:00
+        public TimeSpan KapanisSaati { get; set; } = new TimeSpan(18, 0, 0); // Default: 18:00
 
-        TimeSpan OpeningTime { get; set; }
-        TimeSpan ClosingTime { get; set; }
-
-
-        public ICollection<Hizmet> Services { get; set; } = new List<Hizmet>();
-        public ICollection<Veteriner> Vets { get; set; } = new List<Veteriner>();
+        public List<Hizmet> Hizmetler { get; set; } = new();
+        public List<Veteriner> Veterinerler { get; set; } = new();
 
     }
 }

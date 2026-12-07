@@ -1,42 +1,35 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using VetClinicWeb.Entities;
 
-namespace VetClinicWeb.Models
+namespace VetKlinikApp.Models
 {
-
-    public enum AppointmentStatus
-    {
-        Pending = 0, // Bekleme
-        Approved = 1, // Onaylandı
-        Rejected = 2, // Reddedildi
-        Completed = 3, // Tamamlandı
-        Cancelled = 4 // İptal Edildi
-
-    }
     public class Randevu
     {
         public int Id { get; set; }
-        public int PetId { get; set; }
-        public EvcilHayvan Pet { get; set; } = null!;
 
-        public int VetId { get; set; }
-        public Veteriner Vet { get; set; } = null!;
+        [Required]
+        public DateTime TarihSaat { get; set; }
 
-        int ServiceId { get; set; }
-        public Hizmet Service { get; set; } = null!;
+        public DateTime BitisTarihSaat { get; set; }
+        public int SureDakika { get; set; }
 
-        public DateTime StartTime { get; set; }
-        public DateTime EndTime { get; set; }
+        [Column(TypeName = "decimal(10,2)")]
+        public decimal Ucret { get; set; }
 
-        [Column(TypeName = "decimal(18,2)")]
-        public decimal Fee { get; set; }
+        // Bekliyor, Onaylandi, Reddedildi, Tamamlandi
+        [StringLength(20)]
+        public string Durum { get; set; } = "Bekliyor";
 
-        public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
+        [StringLength(500)]
+        public string? MuayeneNotu { get; set; }
 
-        [MaxLength(1000)]
-        public string? ExamNotes { get; set; }
+        public int EvcilHayvanId { get; set; }
+        public EvcilHayvan? EvcilHayvan { get; set; }
 
+        public int VeterinerId { get; set; }
+        public Veteriner? Veteriner { get; set; }
 
+        public int HizmetId { get; set; }
+        public Hizmet? Hizmet { get; set; }
     }
 }

@@ -1,53 +1,35 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using VetClinicWeb.Models;
 
-namespace VetClinicWeb.Models
+namespace VetKlinikApp.Models
 {
     public class EvcilHayvan
     {
         public int Id { get; set; }
 
-        [Required]
-        public string OwnerId { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Hayvan adı zorunludur.")]
+        [StringLength(50)]
+        public string Ad { get; set; } = string.Empty;
 
-        public Kullanici Owner { get; set; } = null!;
+        [Required(ErrorMessage = "Tür zorunludur.")]
+        [StringLength(50)]
+        public string Tur { get; set; } = string.Empty;
 
-        [Required]
-        [MaxLength(50)]
-        public string Name { get; set; } = string.Empty;
+        [StringLength(50)]
+        public string? Irk { get; set; }
 
-        [Required]
-        [MaxLength(50)]
-        public string Species { get; set; } = string.Empty;
+        [DataType(DataType.Date)]
+        public DateTime DogumTarihi { get; set; }
 
-        [Required]
-        [MaxLength(50)]
-        public string Breed { get; set; } = string.Empty;
+        [Range(0.1, 200, ErrorMessage = "Kilo 0.1 ile 200 kg arasında olmalıdır.")]
+        public double Kilo { get; set; }
 
-        public DateTime BirthDate { get; set; }
+        public string? FotografYolu { get; set; }
 
-        [Range(0.05, 500)]
-        public double Weight { get; set; }
+        public string SahipId { get; set; } = string.Empty;
+        public Kullanici? Sahip { get; set; }
 
-        [MaxLength(300)]
-        public string? ImageUrl { get; set; }
-
-        public ICollection<Randevu> Appointments { get; set; } = new List<Randevu>();
-        public ICollection<Vaccination> Vaccinations { get; set; } = new List<Vaccination>();
-
-        public class Vaccination
-        {
-            public int Id { get; set; }
-            public int PetId { get; set; }
-            public EvcilHayvan Pet { get; set; } = null!;
-            [Required]
-            [MaxLength(150)]
-            public string Name { get; set; } = string.Empty;
-
-            public DateTime AplliedDate { get; set; }
-            public DateTime? NextDueDate { get; set; }
-
-            [MaxLength(300)]
-            public string? Notes { get; set; }
-        }
+        public List<AsiKaydi> AsiKayitlari { get; set; } = new();
+        public List<Randevu> Randevular { get; set; } = new();
     }
 }
