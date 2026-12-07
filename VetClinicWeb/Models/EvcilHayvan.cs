@@ -1,15 +1,15 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace VetClinicWeb.Entities
+namespace VetClinicWeb.Models
 {
-    public class Pet
+    public class EvcilHayvan
     {
         public int Id { get; set; }
 
         [Required]
         public string OwnerId { get; set; } = string.Empty;
 
-        public ApplicationUser Owner { get; set; } = null!;
+        public Kullanici Owner { get; set; } = null!;
 
         [Required]
         [MaxLength(50)]
@@ -31,14 +31,14 @@ namespace VetClinicWeb.Entities
         [MaxLength(300)]
         public string? ImageUrl { get; set; }
 
-        public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+        public ICollection<Randevu> Appointments { get; set; } = new List<Randevu>();
         public ICollection<Vaccination> Vaccinations { get; set; } = new List<Vaccination>();
 
         public class Vaccination
         {
             public int Id { get; set; }
             public int PetId { get; set; }
-            public Pet Pet { get; set; } = null!;
+            public EvcilHayvan Pet { get; set; } = null!;
             [Required]
             [MaxLength(150)]
             public string Name { get; set; } = string.Empty;

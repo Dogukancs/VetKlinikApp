@@ -1,15 +1,16 @@
 ﻿using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using VetClinicWeb.Models;
 
 namespace VetClinicWeb.Entities
 {
-    public class Service
+    public class Hizmet
     {
         public int Id { get; set; }
         public int ClinicId { get; set; }
 
-        public Clinic Clinic { get; set; } = null!;
+        public Klinik Clinic { get; set; } = null!;
 
         [Required]
         [MaxLength(100)]
@@ -25,9 +26,9 @@ namespace VetClinicWeb.Entities
         [Range (0 , 10000)]
         public decimal price { get; set; }
 
-        public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
+        public ICollection<Randevu> Appointments { get; set; } = new List<Randevu>();
 
-        public ICollection<Vet> Vets { get; set; } = new List<Vet>();
+        public ICollection<Veteriner> Vets { get; set; } = new List<Veteriner>();
         
     }
 }

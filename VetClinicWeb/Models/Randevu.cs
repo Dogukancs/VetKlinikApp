@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using VetClinicWeb.Entities;
 
-
-namespace VetClinicWeb.Entities
+namespace VetClinicWeb.Models
 {
 
     public enum AppointmentStatus
@@ -14,17 +14,17 @@ namespace VetClinicWeb.Entities
         Cancelled = 4 // İptal Edildi
 
     }
-    public class Appointment
+    public class Randevu
     {
         public int Id { get; set; }
         public int PetId { get; set; }
-        public Pet Pet { get; set; } = null!;
+        public EvcilHayvan Pet { get; set; } = null!;
 
         public int VetId { get; set; }
-        public Vet Vet { get; set; } = null!;
+        public Veteriner Vet { get; set; } = null!;
 
         int ServiceId { get; set; }
-        public Service Service { get; set; } = null!;
+        public Hizmet Service { get; set; } = null!;
 
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }

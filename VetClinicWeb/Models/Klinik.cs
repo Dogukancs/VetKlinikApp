@@ -1,8 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using VetClinicWeb.Entities;
 
-namespace VetClinicWeb.Entities
+namespace VetClinicWeb.Models
 {
-    public class Clinic
+    public class Klinik
     {
         public int Id { get; set; }
 
@@ -22,8 +23,8 @@ namespace VetClinicWeb.Entities
         TimeSpan ClosingTime { get; set; }
 
 
-        public ICollection<Service> Services { get; set; } = new List<Service>();
-        public ICollection<Vet> Vets { get; set; } = new List<Vet>();
+        public ICollection<Hizmet> Services { get; set; } = new List<Hizmet>();
+        public ICollection<Veteriner> Vets { get; set; } = new List<Veteriner>();
 
     }
 }
