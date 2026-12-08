@@ -1,105 +1,129 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using VetClinicWeb.Entities;
-using VetClinicWeb.Models;
+using VetKlinikApp.Models;
 
-namespace VetClinicWeb.Data
+namespace VetKlinikApp.Data
 {
     public static class VeriBaslatici
     {
-        public static async Task InitializeAsync(IServiceProvider serviceProvider)
+        public static async Task BaslatAsync(IServiceProvider servisSaglayici)
         {
-            var context = serviceProvider.GetRequiredService<KlinikDbContext>();
-            var userManager = serviceProvider.GetRequiredService<UserManager<Kullanici>>();
-            var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            var context = servisSaglayici.GetRequiredService<KlinikDbContext>();
+            var userManager = servisSaglayici.GetRequiredService<UserManager<Kullanici>>();
+            var roleManager = servisSaglayici.GetRequiredService<RoleManager<IdentityRole>>();
 
-            // Bekleyen migration varsa otomatik uygula
-            await context.Database.MigrateAsync();
+            await context.Database.EnsureCreatedAsync();
 
-            // 1. Rolleri oluştur
-            string[] roles = { "Admin", "Veteriner", "Uye" };
-            foreach (var role in roles)
+            // 1. Roller
+            string[] roller = { "Admin", "Veteriner", "Uye" };
+            foreach (var rol in roller)
             {
-                if (!await roleManager.RoleExistsAsync(role))
-                {
-                    await roleManager.CreateAsync(new IdentityRole(role));
-                }
+                if (!await roleManager.RoleExistsAsync(rol))
+                    await roleManager.CreateAsync(new IdentityRole(rol));
             }
 
-            // 2. Zorunlu Admin kullanıcısını oluştur
-            const string adminEmail = "g221210386@sakarya.edu.tr";
-            const string adminPassword = "sau";
-
-            var adminUser = await userManager.FindByEmailAsync(adminEmail);
-            if (adminUser == null)
+            // 2. Admin Kullanıcısı (ogrencinumarasi@sakarya.edu.tr / sau)
+            string adminEmail = "ogrencinumarasi@sakarya.edu.tr";
+            if (await userManager.FindByEmailAsync(adminEmail) == null)
             {
-                adminUser = new Kullanici
+                var admin = new Kullanici
                 {
                     UserName = adminEmail,
                     Email = adminEmail,
-                    FullName = "Sistem Yöneticisi",
+                    AdSoyad = "Sistem Yöneticisi",
                     EmailConfirmed = true
                 };
-
-                var result = await userManager.CreateAsync(adminUser, adminPassword);
-                if (result.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(adminUser, "Admin");
-                }
+                await userManager.CreateAsync(admin, "sau");
+                await userManager.AddToRoleAsync(admin, "Admin");
             }
 
-            // 3. Örnek Klinik ve Hizmetler (Veritabanı boşsa ekle)
-            if (!await context.Clinics.AnyAsync())
+            // 3. Örnek Klinik, Hizmetler, Veteriner ve Üye
+            if (!context.Klinikler.Any())
             {
-                var clinic = new Klinik
+                var klinik = new Klinik
                 {
-                    Name = "Sakarya Merkez Veteriner Kliniği",
-                    Address = "Serdivan, Sakarya",
-                    Phone = "0264 555 00 00",
-                    OpenTime = new TimeSpan(9, 0, 0),
-                    CloseTime = new TimeSpan(19, 0, 0)
+                    Ad = "Sakarya Pati Veteriner Kliniği",
+                    Adres = "Serdivan / Sakarya",
+                    Telefon = "0264 000 00 00",
+                    AcilisSaati = new TimeSpan(9, 0, 0),
+                    KapanisSaati = new TimeSpan(18, 0, 0)
                 };
-
-                context.Clinics.Add(clinic);
+                context.Klinikler.Add(klinik);
                 await context.SaveChangesAsync();
 
-                var services = new List<Hizmet>
+                var muayene = new Hizmet { Ad = "Genel Muayene", Aciklama = "Detaylı fiziksel kontrol", SureDakika = 30, Ucret = 500, KlinikId = klinik.Id };
+                var asi = new Hizmet { Ad = "Aşı Uygulaması", Aciklama = "Karma ve kuduz aşıları", SureDakika = 20, Ucret = 400, KlinikId = klinik.Id };
+                var dis = new Hizmet { Ad = "Diş Temizliği", Aciklama = "Tartar temizliği ve bakım", SureDakika = 45, Ucret = 900, KlinikId = klinik.Id };
+                context.Hizmetler.AddRange(muayene, asi, dis);
+                await context.SaveChangesAsync();
+
+                // Örnek Veteriner Hesabı
+                var vetKullanici = new Kullanici
                 {
-                    new Hizmet
-                    {
-                        ClinicId = clinic.Id,
-                        Name = "Genel Muayene",
-                        Description = "Kapsamlı fiziksel muayene ve sağlık kontrolü",
-                        DurationMinutes = 30,
-                        Price = 600
-                    },
-                    new Hizmet
-                    {
-                        ClinicId = clinic.Id,
-                        Name = "Aşı Uygulaması",
-                        Description = "Karma, kuduz ve iç-dış parazit aşı uygulamaları",
-                        DurationMinutes = 20,
-                        Price = 450
-                    },
-                    new Hizmet
-                    {
-                        ClinicId = clinic.Id,
-                        Name = "Diş Temizliği ve Bakımı",
-                        Description = "Ultrasonik diş taşı temizliği ve ağız sağlığı bakımı",
-                        DurationMinutes = 45,
-                        Price = 1200
-                    },
-                    new Hizmet
-                    {
-                        ClinicId = clinic.Id,
-                        Name = "Kısırlaştırma Operasyonu",
-                        Description = "Operasyon öncesi kontrol ve cerrahi kısırlaştırma işlemi",
-                        DurationMinutes = 90,
-                        Price = 3500
-                    }
+                    UserName = "veteriner@sakarya.edu.tr",
+                    Email = "veteriner@sakarya.edu.tr",
+                    AdSoyad = "Vet. Hek. Ahmet Yılmaz",
+                    EmailConfirmed = true
+                };
+                await userManager.CreateAsync(vetKullanici, "sau");
+                await userManager.AddToRoleAsync(vetKullanici, "Veteriner");
+
+                var veteriner = new Veteriner
+                {
+                    AdSoyad = "Vet. Hek. Ahmet Yılmaz",
+                    UzmanlikAlani = "Küçük Hayvan & Dahiliye",
+                    KullaniciId = vetKullanici.Id,
+                    KlinikId = klinik.Id,
+                    Hizmetler = new List<Hizmet> { muayene, asi, dis }
                 };
 
-                context.Services.AddRange(services);
+                for (int i = 1; i <= 5; i++)
+                {
+                    veteriner.CalismaSaatleri.Add(new CalismaSaati
+                    {
+                        Gun = (DayOfWeek)i,
+                        BaslangicSaati = new TimeSpan(9, 0, 0),
+                        BitisSaati = new TimeSpan(17, 0, 0)
+                    });
+                }
+                context.Veterinerler.Add(veteriner);
+
+                // Örnek Üye ve Evcil Hayvan (Pamuk)
+                var uye = new Kullanici
+                {
+                    UserName = "uye@sakarya.edu.tr",
+                    Email = "uye@sakarya.edu.tr",
+                    AdSoyad = "Ayşe Kaya",
+                    EmailConfirmed = true
+                };
+                await userManager.CreateAsync(uye, "sau");
+                await userManager.AddToRoleAsync(uye, "Uye");
+
+                var pamuk = new EvcilHayvan
+                {
+                    Ad = "Pamuk",
+                    Tur = "Kedi",
+                    Irk = "Tekir",
+                    DogumTarihi = new DateTime(2024, 5, 10),
+                    Kilo = 4.2,
+                    SahipId = uye.Id,
+                    AsiKayitlari = new List<AsiKaydi>
+                    {
+                        new AsiKaydi
+                        {
+                            AsiAdi = "İç-Dış Parazit",
+                            YapildigiTarih = DateTime.Today.AddMonths(-2),
+                            SonrakiDozTarihi = DateTime.Today.AddDays(15),
+                            Notlar = "Sorunsuz uygulandı."
+                        },
+                        new AsiKaydi
+                        {
+                            AsiAdi = "Karma Aşı",
+                            YapildigiTarih = DateTime.Today.AddMonths(-6),
+                            SonrakiDozTarihi = DateTime.Today.AddMonths(6)
+                        }
+                    }
+                };
+                context.EvcilHayvanlar.Add(pamuk);
                 await context.SaveChangesAsync();
             }
         }

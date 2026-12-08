@@ -8,9 +8,8 @@ namespace VetKlinikApp.Models
     {
         [Required(ErrorMessage = " Ad Soyad Alanı Zorunludur")]
         [StringLength(200)]
-        public string Ad { get; set; } = string.Empty;
+        public string AdSoyad { get; set; } = string.Empty;
         [Required]
-        public string Soyad { get; set; } = string.Empty;
 
         public List<EvcilHayvan> EvcilHayvanlar { get; set; } = new();
         public Veteriner? VeterinerProfili { get; set; }

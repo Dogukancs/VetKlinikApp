@@ -1,18 +1,26 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using VetClinicWeb.Models;
+using VetKlinikApp.Data;
+using VetKlinikApp.Models;
 
-namespace VetClinicWeb.Controllers
+namespace VetKlinikApp.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly KlinikDbContext _context;
+
+        public HomeController(KlinikDbContext context)
         {
-            return View();
+            _context = context;
         }
 
-        public IActionResult Privacy()
+        public async Task<IActionResult> Index()
         {
+            ViewBag.Klinik = await _context.Klinikler.FirstOrDefaultAsync();
+            ViewBag.Hizmetler = await _context.Hizmetler.ToListAsync();
+            ViewBag.Veterinerler = await _context.Veterinerler.Include(v => v.Hizmetler).ToListAsync();
             return View();
         }
 
