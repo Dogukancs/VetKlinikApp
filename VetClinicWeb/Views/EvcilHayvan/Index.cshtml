@@ -1,0 +1,53 @@
+﻿@model List<EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>@(User.IsInRole("Uye") ? "Evcil Hayvanlarım" : "Kayıtlı Evcil Hayvanlar")</h3>
+    @if (User.IsInRole("Uye"))
+    {
+        <a asp-action="Ekle" class="btn btn-success">+ Yeni Hayvan Ekle</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı bir evcil hayvan bulunmuyor.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var h in Model)
+        {
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    @if (!string.IsNullOrEmpty(h.FotografYolu))
+                    {
+                        <img src="@h.FotografYolu" class="card-img-top" style="height: 200px; object-fit: cover;" alt="@h.Ad" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">@h.Ad</h5>
+                        <p class="card-text small text-muted mb-2">
+                            <strong>Tür / Irk:</strong> @h.Tur @(string.IsNullOrEmpty(h.Irk) ? "" : $"({h.Irk})") <br />
+                            <strong>Doğum Tarihi:</strong> @h.DogumTarihi.ToString("dd.MM.yyyy") <br />
+                            <strong>Kilo:</strong> @h.Kilo kg
+                            @if (!User.IsInRole("Uye") && h.Sahip != null)
+                            {
+                                <br /><strong>Sahibi:</strong> 
+                                @h.Sahip.AdSoyad
+                            }
+                        </p>
+                    </div>
+                    <div class="card-footer bg-white d-flex gap-2">
+                        <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-success">Aşı & Muayene</a>
+                        <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <form asp-action="Sil" asp-route-id="@h.Id" method="post" onsubmit="return confirm('Silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

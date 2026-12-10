@@ -16,7 +16,7 @@ namespace VetKlinikApp.Models
         public string Adres { get; set; } = string.Empty;
 
         [Phone(ErrorMessage = "Geçerli bir telefon numarası giriniz")]
-        public string? PhoneNumber { get; set; }
+        public string? TelefonNo { get; set; }
         
         public TimeSpan AcilisSaati { get; set; } = new TimeSpan(9, 0, 0); // Default: 09:00
         public TimeSpan KapanisSaati { get; set; } = new TimeSpan(18, 0, 0); // Default: 18:00

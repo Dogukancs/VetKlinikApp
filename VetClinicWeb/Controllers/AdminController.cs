@@ -43,7 +43,7 @@ namespace VetKlinikApp.Controllers
             {
                 klinik.Ad = model.Ad;
                 klinik.Adres = model.Adres;
-                klinik.Telefon = model.Telefon;
+                klinik.TelefonNo = model.TelefonNo;
                 klinik.AcilisSaati = model.AcilisSaati;
                 klinik.KapanisSaati = model.KapanisSaati;
                 await _context.SaveChangesAsync();

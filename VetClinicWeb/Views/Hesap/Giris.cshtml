@@ -1,0 +1,40 @@
+﻿@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white fw-bold">Sisteme Giriş Yap</div>
+            <div class="card-body">
+                @if (ViewBag.Hata != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.Hata</div>
+                }
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">E-posta Adresi</label>
+                        <input type="email" name="email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Şifre</label>
+                        <input type="password" name="sifre" class="form-control" required />
+                    </div>
+                    <div class="form-check mb-3">
+                        <input type="checkbox" name="beniHatirla" value="true" class="form-check-input" id="beniHatirla" />
+                        <label class="form-check-label" for="beniHatirla">Beni Hatırla</label>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Giriş Yap</button>
+                </form>
+
+                <hr />
+                <div class="small text-muted">
+                    <div><strong>Admin:</strong> ogrencinumarasi@sakarya.edu.tr / sau</div>
+                    <div><strong>Veteriner:</strong> veteriner@sakarya.edu.tr / sau</div>
+                    <div><strong>Üye:</strong> uye@sakarya.edu.tr / sau</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

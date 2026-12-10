@@ -1,0 +1,105 @@
+﻿@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad + " - Sağlık Kartı";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>@Model.Ad (@Model.Tur - @Model.Irk)</h3>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-bold">Aşı Takvimi</div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Aşı Adı</th>
+                            <th>Yapıldığı Tarih</th>
+                            <th>Sonraki Doz</th>
+                            <th>Not</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.AsiKayitlari.Any())
+                        {
+                            <tr><td colspan="4" class="text-muted text-center py-3">Kayıtlı aşı bulunmuyor.</td></tr>
+                        }
+                        @foreach (var a in Model.AsiKayitlari.OrderByDescending(x => x.YapildigiTarih))
+                        {
+                            <tr>
+                                <td class="fw-semibold">@a.AsiAdi</td>
+                                <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                <td>@a.Notlar</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+        {
+            <div class="card shadow-sm">
+                <div class="card-header bg-white fw-bold">Yeni Aşı Kaydı Ekle</div>
+                <div class="card-body">
+                    <form asp-controller="Randevu" asp-action="AsiEkle" method="post">
+                        <input type="hidden" name="EvcilHayvanId" value="@Model.Id" />
+                        <div class="mb-2">
+                            <label class="form-label small">Aşı Adı</label>
+                            <input type="text" name="AsiAdi" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col">
+                                <label class="form-label small">Yapıldığı Tarih</label>
+                                <input type="date" name="YapildigiTarih" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" required />
+                            </div>
+                            <div class="col">
+                                <label class="form-label small">Sonraki Doz Tarihi</label>
+                                <input type="date" name="SonrakiDozTarihi" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small">Notlar</label>
+                            <input type="text" name="Notlar" class="form-control form-control-sm" />
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm">Aşıyı Kaydet</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Muayene ve Randevu Geçmişi</div>
+            <div class="card-body">
+                @if (!Model.Randevular.Any())
+                {
+                    <p class="text-muted mb-0">Henüz randevu kaydı yok.</p>
+                }
+                @foreach (var r in Model.Randevular.OrderByDescending(x => x.TarihSaat))
+                {
+                    <div class="border-bottom pb-2 mb-2">
+                        <div class="d-flex justify-content-between">
+                            <strong>@r.Hizmet?.Ad</strong>
+                            <span class="badge bg-secondary">@r.Durum</span>
+                        </div>
+                        <div class="small text-muted">
+                            @r.TarihSaat.ToString("dd.MM.yyyy HH:mm") - @r.Veteriner?.AdSoyad
+                        </div>
+                        @if (!string.IsNullOrEmpty(r.MuayeneNotu))
+                        {
+                            <div class="mt-1 p-2 bg-light rounded small">
+                                <strong>Muayene Notu:</strong> @r.MuayeneNotu
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
