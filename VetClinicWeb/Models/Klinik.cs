@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using VetClinicWeb.Models;
+using VetKlinikApp.Models;
 
 namespace VetKlinikApp.Models
 {

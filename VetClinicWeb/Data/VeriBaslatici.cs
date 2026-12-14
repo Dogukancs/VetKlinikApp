@@ -43,7 +43,7 @@ namespace VetKlinikApp.Data
                 {
                     Ad = "Sakarya Pati Veteriner Kliniği",
                     Adres = "Serdivan / Sakarya",
-                    Telefon = "0264 000 00 00",
+                    TelefonNo = "0264 000 00 00",
                     AcilisSaati = new TimeSpan(9, 0, 0),
                     KapanisSaati = new TimeSpan(18, 0, 0)
                 };

@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
-using VetClinicWeb.Models;
 using VetKlinikApp.Data;
 using VetKlinikApp.Models;
 

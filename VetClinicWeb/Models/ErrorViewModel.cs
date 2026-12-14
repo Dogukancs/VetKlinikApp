@@ -1,4 +1,4 @@
-namespace VetClinicWeb.Models
+namespace VetKlinikApp.Models
 {
     public class ErrorViewModel
     {

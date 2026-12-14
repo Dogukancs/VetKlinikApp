@@ -21,7 +21,11 @@ namespace VetKlinikApp.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
-
+            builder.Entity<Veteriner>()
+                .HasOne(v => v.Klinik)
+                .WithMany(k => k.Veterinerler)
+                .HasForeignKey(v => v.KlinikId)
+                .OnDelete(DeleteBehavior.Restrict);
             builder.Entity<Randevu>()
                 .HasOne(r => r.Veteriner)
                 .WithMany(v => v.Randevular)

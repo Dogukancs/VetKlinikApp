@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using VetClinicWeb.Models;
+using VetKlinikApp.Models;
 
 namespace VetKlinikApp.Models
 {
