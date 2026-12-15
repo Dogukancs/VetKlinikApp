@@ -3,15 +3,15 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VetKlinik</title>
+    <title>@ViewData["Title"] - Sakarya Veteriner Kliniği</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="bg-light d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm mb-4">
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-klinik shadow-sm mb-4">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">🐾 VetKlinik</a>
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">Sakarya Veteriner Kliniği</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -39,7 +39,7 @@
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link fw-semibold text-warning" asp-controller="Admin" asp-action="Index">Admin Paneli</a>
+                                    <a class="nav-link fw-semibold text-info" asp-controller="Admin" asp-action="Index">Admin Paneli</a>
                                 </li>
                             }
                         }
@@ -49,7 +49,7 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item me-3">
-                                <span class="navbar-text text-white small">@User.Identity.Name</span>
+                                <span class="navbar-text text-light small">@User.Identity.Name</span>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Hesap" asp-action="Cikis" method="post" class="d-inline">
@@ -63,7 +63,7 @@
                                 <a class="btn btn-outline-light btn-sm" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
                             </li>
                             <li class="nav-item">
-                                <a class="btn btn-light btn-sm text-success fw-semibold" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+                                <a class="btn btn-klinik btn-sm fw-semibold" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
                             </li>
                         }
                     </ul>
@@ -95,7 +95,7 @@
 
     <footer class="border-top bg-white text-muted py-3 mt-auto">
         <div class="container text-center small">
-            &copy; 2026 - Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+            &copy; 2026 - Sakarya Veteriner Kliniği Randevu ve Hasta Takip Sistemi
         </div>
     </footer>
 

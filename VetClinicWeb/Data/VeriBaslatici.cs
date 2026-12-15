@@ -22,7 +22,7 @@ namespace VetKlinikApp.Data
             }
 
             // 2. Admin Kullanıcısı (ogrencinumarasi@sakarya.edu.tr / sau)
-            string adminEmail = "ogrencinumarasi@sakarya.edu.tr";
+            string adminEmail = "G221210386@sakarya.edu.tr";
             if (await userManager.FindByEmailAsync(adminEmail) == null)
             {
                 var admin = new Kullanici

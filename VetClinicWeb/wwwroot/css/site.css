@@ -29,3 +29,55 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+:root {
+    --klinik-nav: #1e293b;
+    --klinik-ana: #0f766e;
+    --klinik-koyu: #115e59; 
+    --klinik-acik: #f0fdfa; 
+}
+
+body {
+    background-color: #f4f6f9;
+    color: #1e293b;
+}
+
+.navbar-klinik {
+    background-color: var(--klinik-nav) !important;
+}
+
+.bg-klinik {
+    background-color: var(--klinik-ana) !important;
+    color: #ffffff !important;
+}
+
+.text-klinik {
+    color: var(--klinik-ana) !important;
+}
+
+.btn-klinik {
+    background-color: var(--klinik-ana);
+    border-color: var(--klinik-ana);
+    color: #ffffff;
+}
+
+    .btn-klinik:hover {
+        background-color: var(--klinik-koyu);
+        border-color: var(--klinik-koyu);
+        color: #ffffff;
+    }
+
+.btn-outline-klinik {
+    border-color: var(--klinik-ana);
+    color: var(--klinik-ana);
+}
+
+    .btn-outline-klinik:hover {
+        background-color: var(--klinik-ana);
+        color: #ffffff;
+    }
+
+.card {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.6rem;
+}

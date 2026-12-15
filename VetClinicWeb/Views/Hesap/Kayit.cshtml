@@ -2,14 +2,14 @@
     ViewData["Title"] = "Kayıt Ol";
 }
 
-<div class="row justify-content-center mt-4">
-    <div class="col-md-5">
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
         <div class="card shadow-sm">
-            <div class="card-header bg-success text-white fw-bold">Hayvan Sahibi Kayıt Formu</div>
-            <div class="card-body">
+            <div class="card-header bg-klinik fw-bold py-3">Hayvan Sahibi Kayıt Formu</div>
+            <div class="card-body p-4">
                 @if (ViewBag.Hata != null)
                 {
-                    <div class="alert alert-danger">@ViewBag.Hata</div>
+                    <div class="alert alert-danger small">@ViewBag.Hata</div>
                 }
 
                 <form method="post">
@@ -22,10 +22,10 @@
                         <input type="email" name="email" class="form-control" required />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Şifre</label>
-                        <input type="password" name="sifre" class="form-control" minlength="3" required />
+                        <label class="form-label">Şifre (En az 6 karakter)</label>
+                        <input type="password" name="sifre" class="form-control" minlength="6" required />
                     </div>
-                    <button type="submit" class="btn btn-success w-100">Kayıt Ol</button>
+                    <button type="submit" class="btn btn-klinik w-100">Kayıt Ol</button>
                 </form>
             </div>
         </div>

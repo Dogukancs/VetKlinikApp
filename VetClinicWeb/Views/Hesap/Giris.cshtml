@@ -2,14 +2,14 @@
     ViewData["Title"] = "Giriş Yap";
 }
 
-<div class="row justify-content-center mt-4">
-    <div class="col-md-5">
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
         <div class="card shadow-sm">
-            <div class="card-header bg-success text-white fw-bold">Sisteme Giriş Yap</div>
-            <div class="card-body">
+            <div class="card-header bg-klinik fw-bold py-3">Sisteme Giriş Yap</div>
+            <div class="card-body p-4">
                 @if (ViewBag.Hata != null)
                 {
-                    <div class="alert alert-danger">@ViewBag.Hata</div>
+                    <div class="alert alert-danger small">@ViewBag.Hata</div>
                 }
 
                 <form method="post">
@@ -23,16 +23,13 @@
                     </div>
                     <div class="form-check mb-3">
                         <input type="checkbox" name="beniHatirla" value="true" class="form-check-input" id="beniHatirla" />
-                        <label class="form-check-label" for="beniHatirla">Beni Hatırla</label>
+                        <label class="form-check-label small" for="beniHatirla">Beni Hatırla</label>
                     </div>
-                    <button type="submit" class="btn btn-success w-100">Giriş Yap</button>
+                    <button type="submit" class="btn btn-klinik w-100">Giriş Yap</button>
                 </form>
 
-                <hr />
-                <div class="small text-muted">
-                    <div><strong>Admin:</strong> ogrencinumarasi@sakarya.edu.tr / sau</div>
-                    <div><strong>Veteriner:</strong> veteriner@sakarya.edu.tr / sau</div>
-                    <div><strong>Üye:</strong> uye@sakarya.edu.tr / sau</div>
+                <div class="text-center mt-3 small">
+                    Hesabınız yok mu? <a asp-action="Kayit" class="text-klinik fw-semibold text-decoration-none">Kayıt Ol</a>
                 </div>
             </div>
         </div>
