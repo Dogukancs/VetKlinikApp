@@ -12,6 +12,9 @@
     {
         public int VeterinerId { get; set; }
         public string VeterinerAdi { get; set; } = string.Empty;
+        public string UzmanlikAlani { get; set; } = string.Empty;
+        public string CalismaAraligi { get; set; } = string.Empty;
+        public int HizmetSureDakika { get; set; }
         public string Tarih { get; set; } = string.Empty;
         public List<string> BosSaatler { get; set; } = new();
     }

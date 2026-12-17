@@ -29,7 +29,7 @@
                         </div>
                         <div class="mb-2">
                             <label class="form-label small">Telefon</label>
-                            <input type="text" name="Telefon" value="@klinik.TelefonNo" class="form-control form-control-sm" />
+                            <input type="text" name="TelefonNo" value="@klinik.TelefonNo" class="form-control form-control-sm" />
                         </div>
                         <div class="row g-2 mb-3">
                             <div class="col">
@@ -149,6 +149,16 @@
                         </div>
                         <div class="col">
                             <input type="password" name="sifre" placeholder="Şifre" class="form-control form-control-sm" required />
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col">
+                            <label class="form-label small mb-0">Mesai Başlangıç</label>
+                            <input type="time" name="baslangicSaati" value="09:00" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col">
+                            <label class="form-label small mb-0">Mesai Bitiş</label>
+                            <input type="time" name="bitisSaati" value="17:00" class="form-control form-control-sm" required />
                         </div>
                     </div>
                     <div class="mb-2">

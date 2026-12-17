@@ -69,25 +69,51 @@ namespace VetKlinikApp.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> HizmetSil(int id)
-        {
-            var hizmet = await _context.Hizmetler.FindAsync(id);
-            if (hizmet != null)
-            {
-                _context.Hizmetler.Remove(hizmet);
-                await _context.SaveChangesAsync();
-            }
-            return RedirectToAction(nameof(Index));
-        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> VeterinerEkle(string adSoyad, string uzmanlikAlani, string email, string sifre, int[] secilenHizmetIds)
+        public async Task<IActionResult> VeterinerEkle(
+            string adSoyad,
+            string uzmanlikAlani,
+            string email,
+            string sifre,
+            TimeSpan? baslangicSaati,
+            TimeSpan? bitisSaati,
+            int[] secilenHizmetIds)
         {
+            if (string.IsNullOrWhiteSpace(sifre) || sifre.Length < 6)
+            {
+                TempData["Hata"] = "Veteriner şifresi en az 6 karakter olmalıdır.";
+                return RedirectToAction(nameof(Index));
+            }
+
             var klinik = await _context.Klinikler.FirstOrDefaultAsync();
             if (klinik == null) return RedirectToAction(nameof(Index));
+
+            var mesaiBaslangic = baslangicSaati ?? new TimeSpan(9, 0, 0);
+            var mesaiBitis = bitisSaati ?? new TimeSpan(17, 0, 0);
+
+            if (mesaiBitis <= mesaiBaslangic)
+            {
+                TempData["Hata"] = "Mesai bitiş saati başlangıç saatinden büyük olmalıdır.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Önceden silinmiş veterinerden kalan sahipsiz kullanıcı varsa temizle
+            var mevcutKullanici = await _userManager.FindByEmailAsync(email);
+            if (mevcutKullanici != null)
+            {
+                bool baskaVeterinereBagli = await _context.Veterinerler.AnyAsync(v => v.KullaniciId == mevcutKullanici.Id);
+                bool adminMi = await _userManager.IsInRoleAsync(mevcutKullanici, "Admin");
+
+                if (!baskaVeterinereBagli && !adminMi)
+                    await _userManager.DeleteAsync(mevcutKullanici);
+                else
+                {
+                    TempData["Hata"] = "Bu e-posta adresi sistemde zaten kayıtlı.";
+                    return RedirectToAction(nameof(Index));
+                }
+            }
 
             var kullanici = new Kullanici
             {
@@ -122,8 +148,8 @@ namespace VetKlinikApp.Controllers
                 veteriner.CalismaSaatleri.Add(new CalismaSaati
                 {
                     Gun = (DayOfWeek)i,
-                    BaslangicSaati = new TimeSpan(9, 0, 0),
-                    BitisSaati = new TimeSpan(17, 0, 0)
+                    BaslangicSaati = mesaiBaslangic,
+                    BitisSaati = mesaiBitis
                 });
             }
 
@@ -138,13 +164,33 @@ namespace VetKlinikApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> VeterinerSil(int id)
         {
-            var vet = await _context.Veterinerler.FindAsync(id);
+            var vet = await _context.Veterinerler
+                .Include(v => v.Randevular)
+                .FirstOrDefaultAsync(v => v.Id == id);
+
             if (vet != null)
             {
+                var kullaniciId = vet.KullaniciId;
+
+                if (vet.Randevular.Any())
+                    _context.Randevular.RemoveRange(vet.Randevular);
+
                 _context.Veterinerler.Remove(vet);
                 await _context.SaveChangesAsync();
+
+                // Bağlı Identity hesabını da sil (e-posta tekrar kullanılabilsin)
+                if (!string.IsNullOrEmpty(kullaniciId))
+                {
+                    var kullanici = await _userManager.FindByIdAsync(kullaniciId);
+                    if (kullanici != null && !await _userManager.IsInRoleAsync(kullanici, "Admin"))
+                        await _userManager.DeleteAsync(kullanici);
+                }
+
+                TempData["Basari"] = "Veteriner hekim ve giriş hesabı silindi.";
             }
+
             return RedirectToAction(nameof(Index));
         }
+
     }
 }

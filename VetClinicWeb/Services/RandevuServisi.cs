@@ -9,6 +9,8 @@ namespace VetKlinikApp.Services
     {
         private readonly KlinikDbContext _context;
 
+        private const int SlotDakika = 30;
+
         public RandevuServisi(KlinikDbContext context)
         {
             _context = context;
@@ -19,6 +21,7 @@ namespace VetKlinikApp.Services
             var hizmet = await _context.Hizmetler.FindAsync(hizmetId);
             if (hizmet == null) return new List<UygunSaatDto>();
 
+            var klinik = await _context.Klinikler.FirstOrDefaultAsync();
             var gun = tarih.DayOfWeek;
             var veterinerler = await _context.Veterinerler
                 .Include(v => v.Hizmetler)
@@ -34,14 +37,22 @@ namespace VetKlinikApp.Services
                 var mesai = vet.CalismaSaatleri.FirstOrDefault(c => c.Gun == gun);
                 if (mesai == null) continue;
 
+                var baslangic = klinik != null && klinik.AcilisSaati > mesai.BaslangicSaati
+                    ? klinik.AcilisSaati
+                    : mesai.BaslangicSaati;
+
+                var bitis = klinik != null && klinik.KapanisSaati < mesai.BitisSaati
+                    ? klinik.KapanisSaati
+                    : mesai.BitisSaati;
+
                 var oGunkuRandevular = vet.Randevular
                     .Where(r => r.TarihSaat.Date == tarih.Date && r.Durum != "Reddedildi")
                     .ToList();
 
                 var bosSaatler = new List<string>();
-                var suAnkiSaat = mesai.BaslangicSaati;
+                var suAnkiSaat = baslangic;
 
-                while (suAnkiSaat.Add(TimeSpan.FromMinutes(hizmet.SureDakika)) <= mesai.BitisSaati)
+                while (suAnkiSaat.Add(TimeSpan.FromMinutes(hizmet.SureDakika)) <= bitis)
                 {
                     var adayBaslangic = tarih.Date.Add(suAnkiSaat);
                     var adayBitis = adayBaslangic.AddMinutes(hizmet.SureDakika);
@@ -54,7 +65,7 @@ namespace VetKlinikApp.Services
                         bosSaatler.Add(suAnkiSaat.ToString(@"hh\:mm"));
                     }
 
-                    suAnkiSaat = suAnkiSaat.Add(TimeSpan.FromMinutes(30));
+                    suAnkiSaat = suAnkiSaat.Add(TimeSpan.FromMinutes(SlotDakika));
                 }
 
                 if (bosSaatler.Any())
@@ -63,6 +74,9 @@ namespace VetKlinikApp.Services
                     {
                         VeterinerId = vet.Id,
                         VeterinerAdi = vet.AdSoyad,
+                        UzmanlikAlani = vet.UzmanlikAlani,
+                        CalismaAraligi = $"{baslangic:hh\\:mm} - {bitis:hh\\:mm}",
+                        HizmetSureDakika = hizmet.SureDakika,
                         Tarih = tarih.ToString("yyyy-MM-dd"),
                         BosSaatler = bosSaatler
                     });
@@ -103,6 +117,13 @@ namespace VetKlinikApp.Services
 
             if (mesai == null || tarihSaat.TimeOfDay < mesai.BaslangicSaati || bitisTarihSaat.TimeOfDay > mesai.BitisSaati)
                 return (false, "Veteriner hekim seçilen gün veya saat aralığında çalışmamaktadır.", null);
+            var klinik = await _context.Klinikler.FirstOrDefaultAsync();
+            if (klinik != null && (tarihSaat.TimeOfDay < klinik.AcilisSaati || bitisTarihSaat.TimeOfDay > klinik.KapanisSaati))
+                return (false, "Seçilen saat kliniğin çalışma saatleri dışındadır.", null);
+
+            var farkDakika = (int)(tarihSaat.TimeOfDay - mesai.BaslangicSaati).TotalMinutes;
+            if (farkDakika < 0 || farkDakika % hizmet.SureDakika != 0)
+                return (false, $"Bu hizmet için randevular {mesai.BaslangicSaati:hh\\:mm} itibarıyla {SlotDakika} dakikalık periyotlarla alınabilir.", null);
 
             bool cakismaVar = veteriner.Randevular.Any(r =>
                 r.Durum != "Reddedildi" &&

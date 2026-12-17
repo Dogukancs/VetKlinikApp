@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using VetKlinikApp.Models;
-
+using Microsoft.EntityFrameworkCore;
 namespace VetKlinikApp.Data
 {
     public static class VeriBaslatici
@@ -11,7 +11,7 @@ namespace VetKlinikApp.Data
             var userManager = servisSaglayici.GetRequiredService<UserManager<Kullanici>>();
             var roleManager = servisSaglayici.GetRequiredService<RoleManager<IdentityRole>>();
 
-            await context.Database.EnsureCreatedAsync();
+            await context.Database.MigrateAsync();
 
             // 1. Roller
             string[] roller = { "Admin", "Veteriner", "Uye" };
