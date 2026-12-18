@@ -202,7 +202,7 @@ namespace VetKlinikApp.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Önceden silinmiş veterinerden kalan sahipsiz kullanıcı varsa temizle
+            
             var mevcutKullanici = await _userManager.FindByEmailAsync(temizEmail);
             if (mevcutKullanici != null)
             {
@@ -402,7 +402,7 @@ namespace VetKlinikApp.Controllers
             _context.Veterinerler.Remove(vet);
             await _context.SaveChangesAsync();
 
-            // Bağlı Identity hesabını da sil (e-posta tekrar kullanılabilsin)
+            
             if (!string.IsNullOrEmpty(kullaniciId))
             {
                 var kullanici = await _userManager.FindByIdAsync(kullaniciId);

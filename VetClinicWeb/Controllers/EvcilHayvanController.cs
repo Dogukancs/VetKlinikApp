@@ -12,7 +12,7 @@ namespace VetKlinikApp.Controllers
     {
         private static readonly string[] IzinliUzantilar = { ".jpg", ".jpeg", ".png", ".webp" };
         private static readonly string[] IzinliMimeTipleri = { "image/jpeg", "image/png", "image/webp" };
-        private const long MaksDosyaBoyutu = 5 * 1024 * 1024; // 5 MB
+        private const long MaksDosyaBoyutu = 5 * 1024 * 1024;
 
         private readonly KlinikDbContext _context;
         private readonly IWebHostEnvironment _env;
@@ -229,7 +229,7 @@ namespace VetKlinikApp.Controllers
             }
             catch
             {
-                // Disk temizliği başarısız olursa veritabanı işlemini engelleme
+            
             }
         }
     }

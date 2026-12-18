@@ -27,7 +27,7 @@ namespace VetKlinikApp.Controllers.Api
             _asiServisi = asiServisi;
         }
 
-        // GET: api/klinik/veterinerler
+        
         [HttpGet("veterinerler")]
         public async Task<IActionResult> VeterinerleriGetir()
         {
@@ -35,7 +35,7 @@ namespace VetKlinikApp.Controllers.Api
             return Ok(liste);
         }
 
-        // GET: api/klinik/hizmetler
+        
         [HttpGet("hizmetler")]
         public async Task<IActionResult> HizmetleriGetir()
         {
@@ -43,7 +43,7 @@ namespace VetKlinikApp.Controllers.Api
             return Ok(liste);
         }
 
-        // GET: api/klinik/uygun-saatler?hizmetId=1&tarih=2026-12-20
+        
         [HttpGet("uygun-saatler")]
         public async Task<IActionResult> UygunSaatleriGetir(
             [FromQuery] int hizmetId,
@@ -62,7 +62,7 @@ namespace VetKlinikApp.Controllers.Api
             return Ok(uygunlar);
         }
 
-        // GET: api/klinik/asilar/yaklasan?gun=30
+        
         [Authorize(Policy = "ApiYetki")]
         [HttpGet("asilar/yaklasan")]
         public async Task<IActionResult> YaklasanAsilariGetir([FromQuery] int gun = 30)
@@ -77,7 +77,7 @@ namespace VetKlinikApp.Controllers.Api
             return Ok(liste);
         }
 
-        // GET: api/klinik/asilar/Pamuk
+        
         [Authorize(Policy = "ApiYetki")]
         [HttpGet("asilar/{hayvanAdi}")]
         public async Task<IActionResult> AsiTakvimiGetir(string hayvanAdi)
@@ -92,7 +92,7 @@ namespace VetKlinikApp.Controllers.Api
             return Ok(takvim);
         }
 
-        // GET: api/klinik/randevular?tarih=2026-12-20&durum=Bekliyor&hayvanId=1
+        
         [Authorize(Policy = "ApiYetki")]
         [HttpGet("randevular")]
         public async Task<IActionResult> RandevulariGetir(
@@ -118,7 +118,7 @@ namespace VetKlinikApp.Controllers.Api
             return Ok(liste);
         }
 
-        // POST: api/klinik/randevular
+        
         [Authorize(Policy = "ApiYetki")]
         [HttpPost("randevular")]
         public async Task<IActionResult> RandevuOlustur([FromBody] RandevuOlusturIstegiDto istek)
@@ -156,7 +156,7 @@ namespace VetKlinikApp.Controllers.Api
             });
         }
 
-        // GET: api/klinik/rapor/ciro
+        
         [Authorize(Policy = "ApiAdmin")]
         [HttpGet("rapor/ciro")]
         public async Task<IActionResult> CiroRaporuGetir()
@@ -165,7 +165,7 @@ namespace VetKlinikApp.Controllers.Api
             return Ok(rapor);
         }
 
-        // GET: api/klinik/rapor/ozet?baslangic=2026-12-01&bitis=2026-12-31
+        
         [Authorize(Policy = "ApiAdmin")]
         [HttpGet("rapor/ozet")]
         public async Task<IActionResult> OzetRaporGetir(
@@ -179,7 +179,7 @@ namespace VetKlinikApp.Controllers.Api
             return Ok(rapor);
         }
 
-        // GET: api/klinik/rapor/hekim-performans
+        
         [Authorize(Policy = "ApiAdmin")]
         [HttpGet("rapor/hekim-performans")]
         public async Task<IActionResult> HekimPerformansRaporuGetir()

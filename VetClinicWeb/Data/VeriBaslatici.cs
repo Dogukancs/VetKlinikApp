@@ -14,7 +14,7 @@ namespace VetKlinikApp.Data
 
             await context.Database.MigrateAsync();
 
-            // 1. Roller
+            
             string[] roller = { "Admin", "Veteriner", "Uye" };
             foreach (var rol in roller)
             {
@@ -22,7 +22,7 @@ namespace VetKlinikApp.Data
                     await roleManager.CreateAsync(new IdentityRole(rol));
             }
 
-            // 2. Admin Kullanıcısı (ogrencinumarasi@sakarya.edu.tr / sau)
+            
             string adminEmail = "G221210386@sakarya.edu.tr";
             if (await userManager.FindByEmailAsync(adminEmail) == null)
             {
@@ -37,7 +37,7 @@ namespace VetKlinikApp.Data
                 await userManager.AddToRoleAsync(admin, "Admin");
             }
 
-            // 3. Örnek Klinik, Hizmetler, Veteriner ve Üye
+            
             if (!context.Klinikler.Any())
             {
                 var klinik = new Klinik
@@ -57,7 +57,7 @@ namespace VetKlinikApp.Data
                 context.Hizmetler.AddRange(muayene, asi, dis);
                 await context.SaveChangesAsync();
 
-                // Örnek Veteriner Hesabı
+                
                 var vetKullanici = new Kullanici
                 {
                     UserName = "veteriner@sakarya.edu.tr",
@@ -88,7 +88,7 @@ namespace VetKlinikApp.Data
                 }
                 context.Veterinerler.Add(veteriner);
 
-                // Örnek Üye ve Evcil Hayvan (Pamuk)
+            
                 var uye = new Kullanici
                 {
                     UserName = "uye@sakarya.edu.tr",
@@ -128,7 +128,7 @@ namespace VetKlinikApp.Data
                 await context.SaveChangesAsync();
             }
 
-            // 4. Hizmet ve Hekim Çeşitliliğini Zenginleştir (Mevcut DB'de de çalışır)
+            
             var mevcutKlinik = await context.Klinikler.FirstOrDefaultAsync();
             if (mevcutKlinik != null)
             {
@@ -172,7 +172,7 @@ namespace VetKlinikApp.Data
                 }
                 else if (!string.IsNullOrEmpty(item.EskiAciklama) && kayit.Aciklama == item.EskiAciklama)
                 {
-                    // Eski varsayılan kayıtları Admin henüz değiştirmediyse güncelle
+                    
                     kayit.Aciklama = item.Aciklama;
                     kayit.SureDakika = item.Sure;
                     kayit.Ucret = item.Ucret;
@@ -182,7 +182,7 @@ namespace VetKlinikApp.Data
 
             var tumHizmetler = await context.Hizmetler.ToListAsync();
 
-            // Mevcut Ahmet Yılmaz hekimine eksik kalan ilgili hizmetleri ekle
+            
             var ahmet = await context.Veterinerler
                 .Include(v => v.Hizmetler)
                 .FirstOrDefaultAsync(v => v.AdSoyad.Contains("Ahmet Yılmaz"));
@@ -204,7 +204,7 @@ namespace VetKlinikApp.Data
                 }
             }
 
-            // Yeni uzman hekimler (Cumartesi mesaisi dahil, şifre: sau)
+            
             var yeniHekimler = new List<(string AdSoyad, string Uzmanlik, string Email, string[] Hizmetler, DayOfWeek[] Gunler, TimeSpan Bas, TimeSpan Bit)>
             {
                 (

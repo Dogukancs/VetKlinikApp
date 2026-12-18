@@ -36,7 +36,7 @@ namespace VetKlinikApp.Controllers
 
             if (User.IsInRole("Admin"))
             {
-                // Admin tüm randevuları görür
+            
             }
             else if (User.IsInRole("Veteriner"))
             {

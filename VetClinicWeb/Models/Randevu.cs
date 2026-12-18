@@ -16,7 +16,7 @@ namespace VetKlinikApp.Models
         [Column(TypeName = "decimal(10,2)")]
         public decimal Ucret { get; set; }
 
-        // Bekliyor, Onaylandi, Reddedildi, Tamamlandi
+        
         [StringLength(20)]
         public string Durum { get; set; } = "Bekliyor";
 
