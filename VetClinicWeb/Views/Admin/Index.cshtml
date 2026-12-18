@@ -4,14 +4,58 @@
     var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
     var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
     var ciroRaporu = ViewBag.CiroRaporu as List<HizmetCiroRaporDto> ?? new();
+    var hekimPerformans = ViewBag.HekimPerformans as List<HekimPerformansDto> ?? new();
+    var ozet = ViewBag.OzetRapor as OzetRaporDto;
     var klinik = klinikler.FirstOrDefault();
 }
 
-<h3 class="mb-4">Yönetim Paneli</h3>
+<h3 class="mb-3">Yönetim Paneli</h3>
+
+@if (ozet != null)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm text-center p-2">
+                <div class="small text-muted">Toplam</div>
+                <div class="fs-5 fw-bold">@ozet.ToplamRandevu</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm text-center p-2">
+                <div class="small text-muted">Bekleyen</div>
+                <div class="fs-5 fw-bold text-warning">@ozet.BekleyenSayisi</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm text-center p-2">
+                <div class="small text-muted">Onaylanan</div>
+                <div class="fs-5 fw-bold text-primary">@ozet.OnaylananSayisi</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm text-center p-2">
+                <div class="small text-muted">Tamamlanan</div>
+                <div class="fs-5 fw-bold text-klinik">@ozet.TamamlananSayisi</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm text-center p-2">
+                <div class="small text-muted">Reddedilen</div>
+                <div class="fs-5 fw-bold text-danger">@ozet.ReddedilenSayisi</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card shadow-sm text-center p-2 bg-klinik-acik">
+                <div class="small text-muted">Toplam Ciro</div>
+                <div class="fs-6 fw-bold text-klinik">@ozet.ToplamCiro.ToString("C2")</div>
+            </div>
+        </div>
+    </div>
+}
 
 <div class="row g-4">
     <!-- 1. Klinik Bilgileri -->
-    <div class="col-md-6">
+    <div class="col-lg-6">
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white fw-bold">Klinik Bilgileri</div>
             <div class="card-body">
@@ -21,11 +65,11 @@
                         <input type="hidden" name="Id" value="@klinik.Id" />
                         <div class="mb-2">
                             <label class="form-label small">Klinik Adı</label>
-                            <input type="text" name="Ad" value="@klinik.Ad" class="form-control form-control-sm" required />
+                            <input type="text" name="Ad" value="@klinik.Ad" maxlength="100" class="form-control form-control-sm" required />
                         </div>
                         <div class="mb-2">
                             <label class="form-label small">Adres</label>
-                            <input type="text" name="Adres" value="@klinik.Adres" class="form-control form-control-sm" required />
+                            <input type="text" name="Adres" value="@klinik.Adres" maxlength="200" class="form-control form-control-sm" required />
                         </div>
                         <div class="mb-2">
                             <label class="form-label small">Telefon</label>
@@ -34,113 +78,172 @@
                         <div class="row g-2 mb-3">
                             <div class="col">
                                 <label class="form-label small">Açılış Saati</label>
-                                <input type="time" name="AcilisSaati" value="@klinik.AcilisSaati.ToString(@"hh\:mm")" class="form-control form-control-sm" />
+                                <input type="time" name="AcilisSaati" value="@klinik.AcilisSaati.ToString(@"hh\:mm")" class="form-control form-control-sm" required />
                             </div>
                             <div class="col">
                                 <label class="form-label small">Kapanış Saati</label>
-                                <input type="time" name="KapanisSaati" value="@klinik.KapanisSaati.ToString(@"hh\:mm")" class="form-control form-control-sm" />
+                                <input type="time" name="KapanisSaati" value="@klinik.KapanisSaati.ToString(@"hh\:mm")" class="form-control form-control-sm" required />
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-success btn-sm">Bilgileri Güncelle</button>
+                        <button type="submit" class="btn btn-klinik btn-sm">Bilgileri Güncelle</button>
                     </form>
                 }
             </div>
         </div>
     </div>
 
-    <!-- 2. Ciro Raporu -->
-    <div class="col-md-6">
-        <div class="card shadow-sm h-100">
+    <!-- 2. Raporlar -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm mb-4">
             <div class="card-header bg-white fw-bold">Hizmet Bazlı Ciro Raporu (LINQ)</div>
             <div class="card-body p-0">
-                <table class="table table-sm mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Hizmet Adı</th>
-                            <th>Tamamlanan / Onaylı Randevu</th>
-                            <th>Toplam Ciro</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (!ciroRaporu.Any())
-                        {
-                            <tr><td colspan="3" class="text-center text-muted py-3">Henüz onaylanmış randevu yok.</td></tr>
-                        }
-                        @foreach (var r in ciroRaporu)
-                        {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
                             <tr>
-                                <td>@r.HizmetAdi</td>
-                                <td>@r.RandevuSayisi</td>
-                                <td class="fw-bold text-success">@r.ToplamCiro.ToString("C2")</td>
+                                <th>Hizmet Adı</th>
+                                <th>Onaylı / Tamamlanan</th>
+                                <th>Toplam Ciro</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @if (!ciroRaporu.Any())
+                            {
+                                <tr><td colspan="3" class="text-center text-muted py-3">Henüz onaylanmış randevu yok.</td></tr>
+                            }
+                            @foreach (var r in ciroRaporu)
+                            {
+                                <tr>
+                                    <td>@r.HizmetAdi</td>
+                                    <td>@r.RandevuSayisi</td>
+                                    <td class="fw-bold text-klinik">@r.ToplamCiro.ToString("C2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Hekim Performans Raporu (LINQ)</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Veteriner Hekim</th>
+                                <th>Tamamlanan</th>
+                                <th>Toplam Aktif</th>
+                                <th>Toplam Ciro</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!hekimPerformans.Any())
+                            {
+                                <tr><td colspan="4" class="text-center text-muted py-3">Henüz veteriner kaydı yok.</td></tr>
+                            }
+                            @foreach (var p in hekimPerformans)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@p.VeterinerAdi</div>
+                                        <small class="text-muted">@p.UzmanlikAlani</small>
+                                    </td>
+                                    <td>@p.TamamlananRandevuSayisi</td>
+                                    <td>@p.ToplamRandevuSayisi</td>
+                                    <td class="fw-bold text-klinik">@p.ToplamCiro.ToString("C2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- 3. Hizmet Yönetimi -->
-    <div class="col-md-6">
-        <div class="card shadow-sm">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
             <div class="card-header bg-white fw-bold">Hizmetler</div>
             <div class="card-body">
-                <form asp-action="HizmetEkle" method="post" class="row g-2 mb-3">
-                    <div class="col-md-5">
-                        <input type="text" name="Ad" placeholder="Hizmet adı" class="form-control form-control-sm" required />
+                <form asp-action="HizmetEkle" method="post" class="border-bottom pb-3 mb-3">
+                    <div class="row g-2 mb-2">
+                        <div class="col-sm-6">
+                            <input type="text" name="Ad" placeholder="Hizmet adı" maxlength="100" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-sm-3">
+                            <input type="number" name="SureDakika" placeholder="Süre (dk)" value="30" min="10" max="240" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-sm-3">
+                            <input type="number" name="Ucret" placeholder="Ücret (₺)" min="0" max="50000" step="0.01" class="form-control form-control-sm" required />
+                        </div>
                     </div>
-                    <div class="col-md-3">
-                        <input type="number" name="SureDakika" placeholder="Süre (dk)" value="30" class="form-control form-control-sm" required />
-                    </div>
-                    <div class="col-md-2">
-                        <input type="number" name="Ucret" placeholder="Ücret" class="form-control form-control-sm" required />
-                    </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-success btn-sm w-100">Ekle</button>
+                    <div class="row g-2">
+                        <div class="col-sm-9">
+                            <input type="text" name="Aciklama" placeholder="Kısa açıklama (isteğe bağlı)" maxlength="300" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-klinik btn-sm w-100">Ekle</button>
+                        </div>
                     </div>
                 </form>
 
-                <table class="table table-sm mb-0">
-                    <thead>
-                        <tr>
-                            <th>Hizmet</th>
-                            <th>Süre</th>
-                            <th>Ücret</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var h in hizmetler)
-                        {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
                             <tr>
-                                <td>@h.Ad</td>
-                                <td>@h.SureDakika dk</td>
-                                <td>@h.Ucret.ToString("C0")</td>
-                                <td class="text-end">
-                                    <form asp-action="HizmetSil" asp-route-id="@h.Id" method="post">
-                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0">Sil</button>
-                                    </form>
-                                </td>
+                                <th>Hizmet / Açıklama</th>
+                                <th style="width: 75px;">Süre</th>
+                                <th style="width: 90px;">Ücret</th>
+                                <th></th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in hizmetler)
+                            {
+                                <tr>
+                                    <td>
+                                        <input form="hf_@h.Id" name="Ad" value="@h.Ad" maxlength="100" class="form-control form-control-sm mb-1" required />
+                                        <input form="hf_@h.Id" name="Aciklama" value="@h.Aciklama" placeholder="Açıklama" maxlength="300" class="form-control form-control-sm text-muted" />
+                                    </td>
+                                    <td>
+                                        <input form="hf_@h.Id" type="number" name="SureDakika" value="@h.SureDakika" min="10" max="240" class="form-control form-control-sm" required />
+                                    </td>
+                                    <td>
+                                        <input form="hf_@h.Id" type="number" name="Ucret" value="@h.Ucret.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" min="0" max="50000" step="0.01" class="form-control form-control-sm" required />
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <form id="hf_@h.Id" asp-action="HizmetGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="Id" value="@h.Id" />
+                                            <button type="submit" class="btn btn-outline-klinik btn-sm py-0">Kaydet</button>
+                                        </form>
+                                        <form asp-action="HizmetSil" asp-route-id="@h.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bu hizmet silinsin mi?');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- 4. Veteriner Hekim Yönetimi -->
-    <div class="col-md-6">
-        <div class="card shadow-sm">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
             <div class="card-header bg-white fw-bold">Veteriner Hekimler</div>
             <div class="card-body">
                 <form asp-action="VeterinerEkle" method="post" class="mb-3 border-bottom pb-3">
                     <div class="row g-2 mb-2">
                         <div class="col">
-                            <input type="text" name="adSoyad" placeholder="Ad Soyad" class="form-control form-control-sm" required />
+                            <input type="text" name="adSoyad" placeholder="Ad Soyad" maxlength="100" class="form-control form-control-sm" required />
                         </div>
                         <div class="col">
-                            <input type="text" name="uzmanlikAlani" placeholder="Uzmanlık Alanı" class="form-control form-control-sm" required />
+                            <input type="text" name="uzmanlikAlani" placeholder="Uzmanlık Alanı" maxlength="100" class="form-control form-control-sm" required />
                         </div>
                     </div>
                     <div class="row g-2 mb-2">
@@ -148,16 +251,16 @@
                             <input type="email" name="email" placeholder="Giriş E-postası" class="form-control form-control-sm" required />
                         </div>
                         <div class="col">
-                            <input type="password" name="sifre" placeholder="Şifre" class="form-control form-control-sm" required />
+                            <input type="password" name="sifre" placeholder="Şifre (en az 6 karakter)" minlength="6" class="form-control form-control-sm" required />
                         </div>
                     </div>
                     <div class="row g-2 mb-2">
                         <div class="col">
-                            <label class="form-label small mb-0">Mesai Başlangıç</label>
+                            <label class="form-label small mb-0">Mesai Başlangıç (Hafta İçi)</label>
                             <input type="time" name="baslangicSaati" value="09:00" class="form-control form-control-sm" required />
                         </div>
                         <div class="col">
-                            <label class="form-label small mb-0">Mesai Bitiş</label>
+                            <label class="form-label small mb-0">Mesai Bitiş (Hafta İçi)</label>
                             <input type="time" name="bitisSaati" value="17:00" class="form-control form-control-sm" required />
                         </div>
                     </div>
@@ -166,37 +269,45 @@
                         @foreach (var h in hizmetler)
                         {
                             <div class="form-check form-check-inline small">
-                                <input class="form-check-input" type="checkbox" name="secilenHizmetIds" value="@h.Id" id="hizmet_@h.Id" checked />
-                                <label class="form-check-label" for="hizmet_@h.Id">@h.Ad</label>
+                                <input class="form-check-input" type="checkbox" name="secilenHizmetIds" value="@h.Id" id="vet_hizmet_@h.Id" checked />
+                                <label class="form-check-label" for="vet_hizmet_@h.Id">@h.Ad</label>
                             </div>
                         }
                     </div>
-                    <button type="submit" class="btn btn-success btn-sm">Veteriner Ekle</button>
+                    <button type="submit" class="btn btn-klinik btn-sm">Veteriner Ekle</button>
                 </form>
 
-                <table class="table table-sm mb-0">
-                    <thead>
-                        <tr>
-                            <th>Ad Soyad</th>
-                            <th>Uzmanlık</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var v in veterinerler)
-                        {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
                             <tr>
-                                <td>@v.AdSoyad</td>
-                                <td>@v.UzmanlikAlani</td>
-                                <td class="text-end">
-                                    <form asp-action="VeterinerSil" asp-route-id="@v.Id" method="post">
-                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0">Sil</button>
-                                    </form>
-                                </td>
+                                <th>Ad Soyad</th>
+                                <th>Uzmanlık</th>
+                                <th>Özet</th>
+                                <th></th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach (var v in veterinerler)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@v.AdSoyad</td>
+                                    <td class="small">@v.UzmanlikAlani</td>
+                                    <td class="small text-muted text-nowrap">
+                                        @v.Hizmetler.Count hizmet / @v.CalismaSaatleri.Count gün
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-action="VeterinerDuzenle" asp-route-id="@v.Id" class="btn btn-outline-klinik btn-sm py-0">Düzenle</a>
+                                        <form asp-action="VeterinerSil" asp-route-id="@v.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bu veteriner hekimi silmek istediğinize emin misiniz?');">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

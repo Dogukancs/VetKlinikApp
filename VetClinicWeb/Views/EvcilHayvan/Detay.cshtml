@@ -1,47 +1,95 @@
 ﻿@model EvcilHayvan
 @{
     ViewData["Title"] = Model.Ad + " - Sağlık Kartı";
+    bool yoneticiMi = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+    var bugun = DateTime.Today;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>@Model.Ad (@Model.Tur - @Model.Irk)</h3>
-    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+<div class="card shadow-sm mb-4">
+    <div class="card-body d-flex flex-column flex-sm-row align-items-center gap-3">
+        <div class="pet-foto-detay-kutu">
+            @if (!string.IsNullOrEmpty(Model.FotografYolu))
+            {
+                <img src="@Model.FotografYolu" class="pet-foto" alt="@Model.Ad" />
+            }
+            else
+            {
+                <div class="pet-foto-placeholder small">Fotoğraf yok</div>
+            }
+        </div>
+        <div class="flex-grow-1 text-center text-sm-start">
+            <h3 class="mb-1 fw-bold text-klinik">@Model.Ad</h3>
+            <div class="text-muted small">
+                <strong>Tür / Irk:</strong> @Model.Tur @(string.IsNullOrEmpty(Model.Irk) ? "" : $"— {Model.Irk}") |
+                <strong>Doğum:</strong> @Model.DogumTarihi.ToString("dd.MM.yyyy") |
+                <strong>Kilo:</strong> @Model.Kilo kg
+                @if (yoneticiMi && Model.Sahip != null)
+                {
+                    <span> | <strong>Sahibi:</strong> @Model.Sahip.AdSoyad</span>
+                }
+            </div>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
 </div>
 
 <div class="row g-4">
-    <div class="col-md-6">
+    <div class="col-lg-6">
         <div class="card shadow-sm mb-3">
             <div class="card-header bg-white fw-bold">Aşı Takvimi</div>
             <div class="card-body p-0">
-                <table class="table table-sm mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Aşı Adı</th>
-                            <th>Yapıldığı Tarih</th>
-                            <th>Sonraki Doz</th>
-                            <th>Not</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (!Model.AsiKayitlari.Any())
-                        {
-                            <tr><td colspan="4" class="text-muted text-center py-3">Kayıtlı aşı bulunmuyor.</td></tr>
-                        }
-                        @foreach (var a in Model.AsiKayitlari.OrderByDescending(x => x.YapildigiTarih))
-                        {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
                             <tr>
-                                <td class="fw-semibold">@a.AsiAdi</td>
-                                <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
-                                <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
-                                <td>@a.Notlar</td>
+                                <th>Aşı Adı</th>
+                                <th>Yapıldığı Tarih</th>
+                                <th>Sonraki Doz</th>
+                                <th>Not</th>
+                                @if (yoneticiMi)
+                                {
+                                    <th></th>
+                                }
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @if (!Model.AsiKayitlari.Any())
+                            {
+                                <tr><td colspan="@(yoneticiMi ? 5 : 4)" class="text-muted text-center py-3">Kayıtlı aşı bulunmuyor.</td></tr>
+                            }
+                            @foreach (var a in Model.AsiKayitlari.OrderByDescending(x => x.YapildigiTarih))
+                            {
+                                bool yaklasiyor = a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value.Date >= bugun && a.SonrakiDozTarihi.Value.Date <= bugun.AddDays(30);
+                                <tr>
+                                    <td class="fw-semibold">@a.AsiAdi</td>
+                                    <td class="text-nowrap">@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                    <td class="text-nowrap">
+                                        @(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")
+                                        @if (yaklasiyor)
+                                        {
+                                            <span class="badge bg-warning text-dark ms-1">Yaklaşıyor</span>
+                                        }
+                                    </td>
+                                    <td class="small">@a.Notlar</td>
+                                    @if (yoneticiMi)
+                                    {
+                                        <td class="text-end text-nowrap">
+                                            <a asp-controller="Randevu" asp-action="AsiDuzenle" asp-route-id="@a.Id" class="btn btn-outline-klinik btn-sm py-0">Düzenle</a>
+                                            <form asp-controller="Randevu" asp-action="AsiSil" asp-route-id="@a.Id" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Bu aşı kaydı silinsin mi?');">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm py-0">Sil</button>
+                                            </form>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+        @if (yoneticiMi)
         {
             <div class="card shadow-sm">
                 <div class="card-header bg-white fw-bold">Yeni Aşı Kaydı Ekle</div>
@@ -49,31 +97,34 @@
                     <form asp-controller="Randevu" asp-action="AsiEkle" method="post">
                         <input type="hidden" name="EvcilHayvanId" value="@Model.Id" />
                         <div class="mb-2">
-                            <label class="form-label small">Aşı Adı</label>
-                            <input type="text" name="AsiAdi" class="form-control form-control-sm" required />
+                            <label for="AsiAdi" class="form-label small">Aşı Adı</label>
+                            <input id="AsiAdi" type="text" name="AsiAdi" maxlength="100" class="form-control form-control-sm"
+                                   data-val="true"
+                                   data-val-required="Aşı adı zorunludur." />
+                            <span class="text-danger small field-validation-valid" data-valmsg-for="AsiAdi" data-valmsg-replace="true"></span>
                         </div>
                         <div class="row g-2 mb-2">
                             <div class="col">
-                                <label class="form-label small">Yapıldığı Tarih</label>
-                                <input type="date" name="YapildigiTarih" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" required />
+                                <label for="YapildigiTarih" class="form-label small">Yapıldığı Tarih</label>
+                                <input id="YapildigiTarih" type="date" name="YapildigiTarih" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" required />
                             </div>
                             <div class="col">
-                                <label class="form-label small">Sonraki Doz Tarihi</label>
-                                <input type="date" name="SonrakiDozTarihi" class="form-control form-control-sm" />
+                                <label for="SonrakiDozTarihi" class="form-label small">Sonraki Doz Tarihi</label>
+                                <input id="SonrakiDozTarihi" type="date" name="SonrakiDozTarihi" class="form-control form-control-sm" />
                             </div>
                         </div>
                         <div class="mb-2">
-                            <label class="form-label small">Notlar</label>
-                            <input type="text" name="Notlar" class="form-control form-control-sm" />
+                            <label for="Notlar" class="form-label small">Notlar</label>
+                            <input id="Notlar" type="text" name="Notlar" maxlength="250" class="form-control form-control-sm" />
                         </div>
-                        <button type="submit" class="btn btn-success btn-sm">Aşıyı Kaydet</button>
+                        <button type="submit" class="btn btn-klinik btn-sm">Aşıyı Kaydet</button>
                     </form>
                 </div>
             </div>
         }
     </div>
 
-    <div class="col-md-6">
+    <div class="col-lg-6">
         <div class="card shadow-sm">
             <div class="card-header bg-white fw-bold">Muayene ve Randevu Geçmişi</div>
             <div class="card-body">
@@ -103,3 +154,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

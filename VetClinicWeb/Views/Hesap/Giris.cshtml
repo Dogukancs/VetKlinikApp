@@ -3,7 +3,7 @@
 }
 
 <div class="row justify-content-center mt-5">
-    <div class="col-md-4">
+    <div class="col-md-5 col-lg-4">
         <div class="card shadow-sm">
             <div class="card-header bg-klinik fw-bold py-3">Sisteme Giriş Yap</div>
             <div class="card-body p-4">
@@ -12,14 +12,21 @@
                     <div class="alert alert-danger small">@ViewBag.Hata</div>
                 }
 
-                <form method="post">
+                <form asp-action="Giris" method="post">
                     <div class="mb-3">
-                        <label class="form-label">E-posta Adresi</label>
-                        <input type="email" name="email" class="form-control" required />
+                        <label for="email" class="form-label">E-posta Adresi</label>
+                        <input id="email" type="email" name="email" class="form-control"
+                               data-val="true"
+                               data-val-required="E-posta adresi zorunludur."
+                               data-val-email="Geçerli bir e-posta adresi giriniz." />
+                        <span class="text-danger small field-validation-valid" data-valmsg-for="email" data-valmsg-replace="true"></span>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Şifre</label>
-                        <input type="password" name="sifre" class="form-control" required />
+                        <label for="sifre" class="form-label">Şifre</label>
+                        <input id="sifre" type="password" name="sifre" class="form-control"
+                               data-val="true"
+                               data-val-required="Şifre zorunludur." />
+                        <span class="text-danger small field-validation-valid" data-valmsg-for="sifre" data-valmsg-replace="true"></span>
                     </div>
                     <div class="form-check mb-3">
                         <input type="checkbox" name="beniHatirla" value="true" class="form-check-input" id="beniHatirla" />
@@ -35,3 +42,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

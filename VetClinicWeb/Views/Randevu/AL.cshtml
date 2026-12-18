@@ -2,6 +2,9 @@
     ViewData["Title"] = "Randevu Al";
     var hayvanlar = ViewBag.Hayvanlar as List<EvcilHayvan> ?? new();
     var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new();
+    int? seciliHayvanId = ViewBag.SeciliHayvanId as int?;
+    int? seciliHizmetId = ViewBag.SeciliHizmetId as int?;
+    string seciliTarih = ViewBag.SeciliTarih as string ?? DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
 }
 
 <div class="row g-4">
@@ -23,7 +26,7 @@
                 }
                 else
                 {
-                    <form method="post" id="randevuForm">
+                    <form asp-action="Al" method="post" id="randevuForm">
                         <input type="hidden" name="veterinerId" id="secilenVeterinerId" required />
                         <input type="hidden" name="tarihSaat" id="secilenTarihSaat" required />
 
@@ -32,7 +35,7 @@
                             <select name="hayvanId" class="form-select" required>
                                 @foreach (var h in hayvanlar)
                                 {
-                                    <option value="@h.Id">@h.Ad (@h.Tur)</option>
+                                    <option value="@h.Id" selected="@(seciliHayvanId == h.Id)">@h.Ad (@h.Tur)</option>
                                 }
                             </select>
                         </div>
@@ -42,7 +45,7 @@
                             <select name="hizmetId" id="hizmetSecim" class="form-select" required>
                                 @foreach (var h in hizmetler)
                                 {
-                                    <option value="@h.Id" data-sure="@h.SureDakika">
+                                    <option value="@h.Id" data-sure="@h.SureDakika" selected="@(seciliHizmetId == h.Id)">
                                         @h.Ad — @h.SureDakika dk (@h.Ucret.ToString("C0"))
                                     </option>
                                 }
@@ -53,7 +56,7 @@
                             <label class="form-label fw-semibold">3. Randevu Tarihi</label>
                             <input type="date" id="tarihSecim"
                                    min="@DateTime.Today.ToString("yyyy-MM-dd")"
-                                   value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")"
+                                   value="@seciliTarih"
                                    class="form-control" required />
                         </div>
 
@@ -95,11 +98,21 @@
         const periyotRozet = document.getElementById("slotPeriyotRozet");
 
         function secimiSifirla() {
+            if (!secilenVetInput) return;
             secilenVetInput.value = "";
             secilenTarihSaatInput.value = "";
             secimOzeti.classList.add("d-none");
+            secimOzeti.textContent = "";
             btnGonder.disabled = true;
             btnGonder.textContent = "Sağdan Bir Saat Seçiniz";
+        }
+
+        function bilgiKutusuGoster(sinif, mesaj) {
+            sonucDiv.innerHTML = "";
+            const div = document.createElement("div");
+            div.className = sinif;
+            div.textContent = mesaj;
+            sonucDiv.appendChild(div);
         }
 
         async function saatleriYukle() {
@@ -115,70 +128,89 @@
             const tarih = tarihSecim.value;
             if (!hizmetId || !tarih) return;
 
-            sonucDiv.innerHTML = "<div class='text-muted small'>Uygun randevu saatleri kontrol ediliyor...</div>";
+            bilgiKutusuGoster("text-muted small", "Uygun randevu saatleri kontrol ediliyor...");
 
-            const yanit = await fetch(`/api/klinik/uygun-saatler?hizmetId=${hizmetId}&tarih=${tarih}`);
-            if (!yanit.ok) {
-                sonucDiv.innerHTML = "<div class='alert alert-danger small'>Saatler getirilemedi.</div>";
-                return;
-            }
+            try {
+                const yanit = await fetch(`/api/klinik/uygun-saatler?hizmetId=${encodeURIComponent(hizmetId)}&tarih=${encodeURIComponent(tarih)}`);
+                if (!yanit.ok) {
+                    let hataMesaji = "Saatler getirilemedi.";
+                    try {
+                        const hataJson = await yanit.json();
+                        if (hataJson.mesaj) hataMesaji = hataJson.mesaj;
+                    } catch { }
+                    bilgiKutusuGoster("alert alert-danger small mb-0", hataMesaji);
+                    return;
+                }
 
-            const veri = await yanit.json();
-            if (veri.length === 0) {
-                sonucDiv.innerHTML = "<div class='alert alert-warning small mb-0'>Seçilen tarih ve hizmet için uygun hekim veya boş randevu saati bulunmamaktadır.</div>";
-                return;
-            }
+                const veri = await yanit.json();
+                if (!Array.isArray(veri) || veri.length === 0) {
+                    bilgiKutusuGoster("alert alert-warning small mb-0", "Seçilen tarih ve hizmet için uygun hekim veya boş randevu saati bulunmamaktadır.");
+                    return;
+                }
 
-            let html = "";
-            veri.forEach(vet => {
-                html += `
-                            <div class="border rounded p-3 mb-3 bg-white">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <div>
-                                        <div class="fw-bold">${vet.veterinerAdi}</div>
-                                        <div class="small text-muted">${vet.uzmanlikAlani}</div>
-                                    </div>
-                                    <span class="badge bg-light text-dark border">Mesai: ${vet.calismaAraligi}</span>
-                                </div>
-                                <div class="d-flex flex-wrap gap-2 mt-2">`;
+                sonucDiv.innerHTML = "";
+                veri.forEach(vet => {
+                    const kart = document.createElement("div");
+                    kart.className = "border rounded p-3 mb-3 bg-white";
 
-                vet.bosSaatler.forEach(saat => {
-                    html += `
-                                <button type="button" class="btn btn-sm btn-outline-klinik px-3 saat-slot"
-                                        data-vet-id="${vet.veterinerId}"
-                                        data-vet-ad="${vet.veterinerAdi}"
-                                        data-tarih="${vet.tarih}"
-                                        data-saat="${saat}"
-                                        data-sure="${vet.hizmetSureDakika}">
-                                    ${saat}
-                                </button>`;
-                });
+                    const ust = document.createElement("div");
+                    ust.className = "d-flex justify-content-between align-items-center mb-2";
 
-                html += `</div></div>`;
-            });
+                    const sol = document.createElement("div");
+                    const adDiv = document.createElement("div");
+                    adDiv.className = "fw-bold";
+                    adDiv.textContent = vet.veterinerAdi;
 
-            sonucDiv.innerHTML = html;
+                    const uzmDiv = document.createElement("div");
+                    uzmDiv.className = "small text-muted";
+                    uzmDiv.textContent = vet.uzmanlikAlani;
 
-            document.querySelectorAll(".saat-slot").forEach(btn => {
-                btn.addEventListener("click", function() {
-                    document.querySelectorAll(".saat-slot").forEach(b => {
-                        b.classList.remove("btn-klinik");
-                        b.classList.add("btn-outline-klinik");
+                    sol.appendChild(adDiv);
+                    sol.appendChild(uzmDiv);
+
+                    const rozet = document.createElement("span");
+                    rozet.className = "badge bg-light text-dark border";
+                    rozet.textContent = `Mesai: ${vet.calismaAraligi}`;
+
+                    ust.appendChild(sol);
+                    ust.appendChild(rozet);
+                    kart.appendChild(ust);
+
+                    const saatKapsayici = document.createElement("div");
+                    saatKapsayici.className = "d-flex flex-wrap gap-2 mt-2";
+
+                    vet.bosSaatler.forEach(saat => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "btn btn-sm btn-outline-klinik px-3 saat-slot";
+                        btn.textContent = saat;
+                        btn.addEventListener("click", function () {
+                            document.querySelectorAll(".saat-slot").forEach(b => {
+                                b.classList.remove("btn-klinik");
+                                b.classList.add("btn-outline-klinik");
+                            });
+
+                            this.classList.remove("btn-outline-klinik");
+                            this.classList.add("btn-klinik");
+
+                            secilenVetInput.value = vet.veterinerId;
+                            secilenTarihSaatInput.value = `${vet.tarih}T${saat}`;
+
+                            secimOzeti.textContent = `Seçilen Randevu: ${vet.veterinerAdi} — ${vet.tarih} saat ${saat} (${vet.hizmetSureDakika} dk)`;
+                            secimOzeti.classList.remove("d-none");
+
+                            btnGonder.disabled = false;
+                            btnGonder.textContent = "Randevu Talebi Gönder";
+                        });
+                        saatKapsayici.appendChild(btn);
                     });
 
-                    this.classList.remove("btn-outline-klinik");
-                    this.classList.add("btn-klinik");
-
-                    secilenVetInput.value = this.dataset.vetId;
-                    secilenTarihSaatInput.value = `${this.dataset.tarih}T${this.dataset.saat}`;
-
-                    secimOzeti.innerHTML = `<strong>Seçilen Randevu:</strong> ${this.dataset.vetAd} — <strong>${this.dataset.tarih}</strong> saat <strong>${this.dataset.saat}</strong> (${this.dataset.sure} dk)`;
-                    secimOzeti.classList.remove("d-none");
-
-                    btnGonder.disabled = false;
-                    btnGonder.textContent = "Randevu Talebi Gönder";
+                    kart.appendChild(saatKapsayici);
+                    sonucDiv.appendChild(kart);
                 });
-            });
+            } catch {
+                bilgiKutusuGoster("alert alert-danger small mb-0", "Sunucuya ulaşılamadı. Lütfen tekrar deneyin.");
+            }
         }
 
         hizmetSecim?.addEventListener("change", saatleriYukle);

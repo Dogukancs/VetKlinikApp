@@ -6,9 +6,9 @@
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="card shadow-sm">
-            <div class="card-header bg-white fw-bold">Evcil Hayvan Bilgilerini Güncelle</div>
+            <div class="card-header bg-klinik fw-bold">Evcil Hayvan Bilgilerini Güncelle</div>
             <div class="card-body">
-                <form asp-action="Duzenle" method="post">
+                <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
                     <input type="hidden" asp-for="Id" />
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
 
@@ -32,18 +32,46 @@
 
                     <div class="mb-3">
                         <label asp-for="DogumTarihi" class="form-label">Doğum Tarihi</label>
-                        <input asp-for="DogumTarihi" type="date" class="form-control" />
+                        <input asp-for="DogumTarihi" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
                         <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="Kilo" class="form-label">Kilo (kg)</label>
-                        <input asp-for="Kilo" type="number" step="0.1" class="form-control" />
+                        <input asp-for="Kilo" type="number" step="0.1" min="0.1" max="200" class="form-control" />
                         <span asp-validation-for="Kilo" class="text-danger small"></span>
                     </div>
 
-                    <button type="submit" class="btn btn-success">Güncelle</button>
-                    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+                    <div class="mb-3">
+                        <label class="form-label">Fotoğraf</label>
+                        <div class="pet-foto-onizleme-kutu mb-2">
+                            @if (!string.IsNullOrEmpty(Model.FotografYolu))
+                            {
+                                <img id="fotoOnizleme" src="@Model.FotografYolu" class="pet-foto" alt="@Model.Ad" />
+                                <div id="fotoPlaceholder" class="pet-foto-placeholder small d-none">Fotoğraf yok</div>
+                            }
+                            else
+                            {
+                                <img id="fotoOnizleme" class="pet-foto d-none" alt="Fotoğraf önizleme" />
+                                <div id="fotoPlaceholder" class="pet-foto-placeholder small">Fotoğraf yok</div>
+                            }
+                        </div>
+
+                        <input type="file" id="fotografInput" name="fotograf" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="form-control mb-2" />
+                        <div class="form-text">Yeni fotoğraf seçerseniz mevcut fotoğraf değiştirilir (JPG, JPEG, PNG, WEBP — en fazla 5 MB).</div>
+                        <span asp-validation-for="FotografYolu" class="text-danger small"></span>
+
+                        @if (!string.IsNullOrEmpty(Model.FotografYolu))
+                        {
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="fotografiKaldir" name="fotografiKaldir" value="true" />
+                                <label class="form-check-label small text-danger" for="fotografiKaldir">Mevcut fotoğrafı kaldır</label>
+                            </div>
+                        }
+                    </div>
+
+                    <button type="submit" class="btn btn-klinik">Güncelle</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
                 </form>
             </div>
         </div>
@@ -52,4 +80,20 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById("fotografInput")?.addEventListener("change", function () {
+            const onizleme = document.getElementById("fotoOnizleme");
+            const placeholder = document.getElementById("fotoPlaceholder");
+            const dosya = this.files && this.files[0];
+
+            if (!dosya) return;
+
+            onizleme.src = URL.createObjectURL(dosya);
+            onizleme.classList.remove("d-none");
+            placeholder.classList.add("d-none");
+
+            const kaldirCheck = document.getElementById("fotografiKaldir");
+            if (kaldirCheck) kaldirCheck.checked = false;
+        });
+    </script>
 }

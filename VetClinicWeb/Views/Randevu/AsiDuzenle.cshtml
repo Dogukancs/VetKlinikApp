@@ -1,0 +1,53 @@
+﻿@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydı Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-klinik fw-bold">
+                Aşı Kaydı Düzenle @(Model.EvcilHayvan != null ? $"— {Model.EvcilHayvan.Ad}" : "")
+            </div>
+            <div class="card-body">
+                <form asp-action="AsiDuzenle" asp-route-id="@Model.Id" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="EvcilHayvanId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="AsiAdi" class="form-label">Aşı Adı</label>
+                        <input asp-for="AsiAdi" class="form-control" />
+                        <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col">
+                            <label asp-for="YapildigiTarih" class="form-label">Yapıldığı Tarih</label>
+                            <input asp-for="YapildigiTarih" type="date" class="form-control" />
+                            <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+                        </div>
+                        <div class="col">
+                            <label asp-for="SonrakiDozTarihi" class="form-label">Sonraki Doz Tarihi</label>
+                            <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+                            <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notlar" class="form-label">Notlar</label>
+                        <input asp-for="Notlar" class="form-control" />
+                        <span asp-validation-for="Notlar" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-klinik">Güncelle</button>
+                    <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId" class="btn btn-outline-secondary">İptal</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

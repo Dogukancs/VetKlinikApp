@@ -8,7 +8,7 @@
     <h3>Randevular</h3>
     @if (User.IsInRole("Uye"))
     {
-        <a asp-action="Al" class="btn btn-success">+ Yeni Randevu Al</a>
+        <a asp-action="Al" class="btn btn-klinik">+ Yeni Randevu Al</a>
     }
 </div>
 
@@ -35,12 +35,12 @@
                 @foreach (var r in Model)
                 {
                     <tr>
-                        <td>
+                        <td class="text-nowrap">
                             <div>@r.TarihSaat.ToString("dd.MM.yyyy")</div>
                             <small class="text-muted">@r.TarihSaat.ToString("HH:mm") - @r.BitisTarihSaat.ToString("HH:mm")</small>
                         </td>
                         <td>
-                            <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@r.EvcilHayvanId" class="fw-semibold text-decoration-none">
+                            <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@r.EvcilHayvanId" class="fw-semibold text-klinik text-decoration-none">
                                 @r.EvcilHayvan?.Ad
                             </a>
                             @if (yoneticiMi)
@@ -50,7 +50,7 @@
                         </td>
                         <td>@r.Hizmet?.Ad (@r.SureDakika dk)</td>
                         <td>@r.Veteriner?.AdSoyad</td>
-                        <td>@r.Ucret.ToString("C2")</td>
+                        <td class="text-nowrap">@r.Ucret.ToString("C2")</td>
                         <td>
                             @if (r.Durum == "Bekliyor")
                             {
@@ -62,7 +62,7 @@
                             }
                             else if (r.Durum == "Tamamlandi")
                             {
-                                <span class="badge bg-success">Tamamlandı</span>
+                                <span class="badge bg-klinik">Tamamlandı</span>
                             }
                             else
                             {
@@ -75,10 +75,10 @@
                             {
                                 <form asp-action="DurumGuncelle" method="post" class="d-flex flex-column gap-1">
                                     <input type="hidden" name="id" value="@r.Id" />
-                                    <input type="text" name="muayeneNotu" value="@r.MuayeneNotu" placeholder="Muayene notu..." class="form-control form-control-sm" />
+                                    <input type="text" name="muayeneNotu" value="@r.MuayeneNotu" maxlength="500" placeholder="Muayene notu..." class="form-control form-control-sm" />
                                     <div class="btn-group btn-group-sm">
                                         <button type="submit" name="durum" value="Onaylandi" class="btn btn-outline-primary">Onayla</button>
-                                        <button type="submit" name="durum" value="Tamamlandi" class="btn btn-outline-success">Tamamla</button>
+                                        <button type="submit" name="durum" value="Tamamlandi" class="btn btn-outline-klinik">Tamamla</button>
                                         <button type="submit" name="durum" value="Reddedildi" class="btn btn-outline-danger">Reddet</button>
                                     </div>
                                 </form>

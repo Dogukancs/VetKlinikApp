@@ -19,7 +19,11 @@ namespace VetKlinikApp.Controllers
         {
             ViewBag.Klinik = await _context.Klinikler.FirstOrDefaultAsync();
             ViewBag.Hizmetler = await _context.Hizmetler.ToListAsync();
-            ViewBag.Veterinerler = await _context.Veterinerler.Include(v => v.Hizmetler).ToListAsync();
+            ViewBag.Veterinerler = await _context.Veterinerler
+                .Include(v => v.Hizmetler)
+                .Include(v => v.CalismaSaatleri)
+                .OrderBy(v => v.AdSoyad)
+                .ToListAsync();
             return View();
         }
 

@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using VetKlinikApp.Controllers.Api;
 using VetKlinikApp.Models;
 
 namespace VetKlinikApp.Controllers
@@ -8,17 +10,29 @@ namespace VetKlinikApp.Controllers
     {
         private readonly UserManager<Kullanici> _userManager;
         private readonly SignInManager<Kullanici> _signInManager;
+        private readonly IConfiguration _config;
 
-        public HesapController(UserManager<Kullanici> userManager, SignInManager<Kullanici> signInManager)
+        public HesapController(
+            UserManager<Kullanici> userManager,
+            SignInManager<Kullanici> signInManager,
+            IConfiguration config)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _config = config;
         }
 
         [HttpGet]
-        public IActionResult Giris() => View();
+        public IActionResult Giris()
+        {
+            if (User.Identity?.IsAuthenticated == true)
+                return RedirectToAction("Index", "Home");
+
+            return View();
+        }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Giris(string email, string sifre, bool beniHatirla = false)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(sifre))
@@ -27,7 +41,7 @@ namespace VetKlinikApp.Controllers
                 return View();
             }
 
-            var sonuc = await _signInManager.PasswordSignInAsync(email, sifre, beniHatirla, lockoutOnFailure: false);
+            var sonuc = await _signInManager.PasswordSignInAsync(email.Trim(), sifre, beniHatirla, lockoutOnFailure: false);
             if (sonuc.Succeeded)
             {
                 return RedirectToAction("Index", "Home");
@@ -38,9 +52,16 @@ namespace VetKlinikApp.Controllers
         }
 
         [HttpGet]
-        public IActionResult Kayit() => View();
+        public IActionResult Kayit()
+        {
+            if (User.Identity?.IsAuthenticated == true)
+                return RedirectToAction("Index", "Home");
+
+            return View();
+        }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Kayit(string adSoyad, string email, string sifre)
         {
             if (string.IsNullOrWhiteSpace(adSoyad) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(sifre))
@@ -49,11 +70,18 @@ namespace VetKlinikApp.Controllers
                 return View();
             }
 
+            if (sifre.Length < 6)
+            {
+                ViewBag.Hata = "Şifre en az 6 karakter olmalıdır.";
+                return View();
+            }
+
+            var temizEmail = email.Trim();
             var yeniKullanici = new Kullanici
             {
-                UserName = email,
-                Email = email,
-                AdSoyad = adSoyad,
+                UserName = temizEmail,
+                Email = temizEmail,
+                AdSoyad = adSoyad.Trim(),
                 EmailConfirmed = true
             };
 
@@ -70,10 +98,29 @@ namespace VetKlinikApp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Cikis()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction(nameof(Giris));
+        }
+
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> McpToken()
+        {
+            var kullanici = await _userManager.GetUserAsync(User);
+            if (kullanici == null) return RedirectToAction(nameof(Giris));
+
+            var roller = await _userManager.GetRolesAsync(kullanici);
+            var (token, bitis) = AuthApiController.TokenOlustur(kullanici, roller, _config);
+
+            ViewBag.Token = token;
+            ViewBag.Bitis = bitis.ToLocalTime();
+            ViewBag.McpUrl = $"{Request.Scheme}://{Request.Host}/mcp";
+            ViewBag.Rol = string.Join(", ", roller);
+
+            return View();
         }
 
         public IActionResult ErisimEngellendi() => View();

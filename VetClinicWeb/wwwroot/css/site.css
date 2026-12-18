@@ -1,45 +1,46 @@
 html {
-  font-size: 14px;
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    html {
+        font-size: 16px;
+    }
 }
 
 :root {
     --klinik-nav: #1e293b;
     --klinik-ana: #0f766e;
-    --klinik-koyu: #115e59; 
-    --klinik-acik: #f0fdfa; 
+    --klinik-koyu: #115e59;
+    --klinik-acik: #f0fdfa;
 }
 
 body {
     background-color: #f4f6f9;
     color: #1e293b;
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(15, 118, 110, 0.35);
+    border-color: var(--klinik-ana);
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
 }
 
 .navbar-klinik {
@@ -49,6 +50,10 @@ body {
 .bg-klinik {
     background-color: var(--klinik-ana) !important;
     color: #ffffff !important;
+}
+
+.bg-klinik-acik {
+    background-color: var(--klinik-acik) !important;
 }
 
 .text-klinik {
@@ -61,7 +66,8 @@ body {
     color: #ffffff;
 }
 
-    .btn-klinik:hover {
+    .btn-klinik:hover,
+    .btn-klinik:focus {
         background-color: var(--klinik-koyu);
         border-color: var(--klinik-koyu);
         color: #ffffff;
@@ -72,12 +78,120 @@ body {
     color: var(--klinik-ana);
 }
 
-    .btn-outline-klinik:hover {
+    .btn-outline-klinik:hover,
+    .btn-outline-klinik:focus {
         background-color: var(--klinik-ana);
+        border-color: var(--klinik-ana);
         color: #ffffff;
     }
 
 .card {
     border: 1px solid #e2e8f0;
     border-radius: 0.6rem;
+    overflow: hidden;
+}
+
+.pet-foto-kutu {
+    width: 100%;
+    height: 220px;
+    background-color: #e2e8f0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pet-foto-detay-kutu {
+    width: 132px;
+    height: 132px;
+    border-radius: 0.6rem;
+    border: 1px solid #cbd5e1;
+    background-color: #e2e8f0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pet-foto-onizleme-kutu {
+    width: 160px;
+    height: 160px;
+    border-radius: 0.6rem;
+    border: 1px dashed #94a3b8;
+    background-color: #f8fafc;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pet-foto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.pet-foto-placeholder {
+    color: #64748b;
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 0.75rem;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+.klinik-bolum {
+    scroll-margin-top: 1.5rem;
+}
+
+.klinik-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+    border: 1px solid #d1fae5;
+    border-radius: 0.75rem;
+}
+
+.bolum-accent {
+    border-left: 4px solid var(--klinik-ana);
+}
+
+.hekim-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: var(--klinik-acik);
+    border: 1px solid #99f6e4;
+    color: var(--klinik-ana);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.adim-no {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--klinik-ana);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.accordion-button:not(.collapsed) {
+    background-color: var(--klinik-acik);
+    color: var(--klinik-koyu);
+    box-shadow: none;
+}
+
+.accordion-button:focus {
+    box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.2);
 }

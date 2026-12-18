@@ -1,0 +1,64 @@
+﻿@{
+    ViewData["Title"] = "MCP Token";
+    var token = ViewBag.Token as string ?? "";
+    var mcpUrl = ViewBag.McpUrl as string ?? "";
+    var rol = ViewBag.Rol as string ?? "";
+    var bitis = ViewBag.Bitis is DateTime dt ? dt.ToString("dd.MM.yyyy HH:mm") : "";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-klinik fw-bold">MCP / API Erişim Anahtarı (Bearer Token)</div>
+            <div class="card-body">
+                <p class="small text-muted mb-3">
+                    Bu anahtar yalnızca <strong>@User.Identity?.Name</strong> (@rol) hesabına aittir ve
+                    <strong>@bitis</strong> tarihine kadar geçerlidir.
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">MCP Sunucu Adresi</label>
+                    <input type="text" class="form-control form-control-sm" value="@mcpUrl" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Bearer Token</label>
+                    <textarea id="tokenAlani" class="form-control form-control-sm font-monospace" rows="4" readonly>@token</textarea>
+                </div>
+
+                <div class="d-flex gap-2 mb-4">
+                    <button type="button" id="btnKopyala" class="btn btn-klinik btn-sm">Token Kopyala</button>
+                    <a asp-action="McpToken" class="btn btn-outline-klinik btn-sm">Yeni Token Üret</a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm ms-auto">Ana Sayfa</a>
+                </div>
+
+                <div class="alert alert-light border small mb-0">
+                    <div class="fw-bold mb-1">MCP Inspector ile Hızlı Test</div>
+                    <ol class="mb-0 ps-3">
+                        <li>Terminalde <code>npx @@modelcontextprotocol/inspector</code> komutunu çalıştırın.</li>
+                        <li>Transport türünü <strong>Streamable HTTP</strong>, URL'yi <code>@mcpUrl</code> yapın.</li>
+                        <li>Authentication / Header kısmına <code>Authorization</code>: <code>Bearer &lt;token&gt;</code> ekleyip bağlanın.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("btnKopyala")?.addEventListener("click", async function () {
+            const alan = document.getElementById("tokenAlani");
+            if (!alan) return;
+            try {
+                await navigator.clipboard.writeText(alan.value);
+            } catch {
+                alan.select();
+                document.execCommand("copy");
+            }
+            const eski = this.textContent;
+            this.textContent = "Kopyalandı";
+            setTimeout(() => { this.textContent = eski; }, 1500);
+        });
+    </script>
+}
