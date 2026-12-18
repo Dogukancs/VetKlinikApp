@@ -98,6 +98,9 @@ erDiagram
     EvcilHayvan ||--o{ Randevu : "randevular"
     Veteriner ||--o{ Randevu : "muayeneler"
     Hizmet ||--o{ Randevu : "islem turu"
+```
+
+---
 
 ## 4. Ekran Görüntüleri
 
